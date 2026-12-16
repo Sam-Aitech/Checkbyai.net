@@ -1,0 +1,710 @@
+@import "tailwindcss";
+@config "../../tailwind.config.ts";
+
+/* Metric-matched stand-in used until Public Sans loads, so the swap does not move the layout. */
+@font-face {
+  font-family: "Public Sans Fallback";
+  src: local("Arial"), local("Helvetica Neue"), local("Helvetica");
+  size-adjust: 103%;
+  ascent-override: 93%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-sans antialiased bg-background text-foreground;
+  }
+}
+
+:root {
+  --background: hsl(240, 20%, 98%);
+  --foreground: hsl(235, 40%, 15%);
+  --muted: hsl(235, 20%, 94%);
+  --muted-foreground: hsl(235, 10%, 45%);
+  --popover: hsl(0, 0%, 100%);
+  --popover-foreground: hsl(235, 40%, 15%);
+  --card: hsl(0, 0%, 100%);
+  --card-foreground: hsl(235, 40%, 15%);
+  /* Decorative dividers/card borders: a visible step up from the previous
+     near-invisible hsl(235,20%,90%) (1.23:1 vs --background), though still
+     intentionally softer than --input/--border-strong below, which carry
+     actual functional meaning and are held to the 3:1 non-text UI threshold. */
+  --border: hsl(235, 15%, 82%);
+  /* Form-control boundary: measures 3.11:1 against --background (WCAG 1.4.11
+     non-text contrast for UI components). */
+  --input: hsl(235, 15%, 60%);
+  --primary: hsl(240, 55%, 45%);
+  --primary-foreground: hsl(0, 0%, 100%);
+  --secondary: hsl(235, 25%, 93%);
+  --secondary-foreground: hsl(235, 40%, 15%);
+  --accent: hsl(240, 40%, 94%);
+  --accent-foreground: hsl(235, 40%, 15%);
+  /* Deepened from hsl(0,84%,60%): white text on that measured 3.78:1, failing
+     WCAG AA (4.5:1) for normal text. Same hue/saturation, lower lightness
+     only, to keep hue parity with dark --destructive — now 4.87:1. */
+  --destructive: hsl(0, 84%, 48%);
+  --destructive-foreground: hsl(0, 0%, 98%);
+  --ring: hsl(240, 55%, 45%);
+  --radius: 0.75rem;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+
+  /* Semantic status tokens (interactive/brand stays --primary; these are for
+     success/warning/info state only — see CLAUDE.md system rule). Values are
+     solid-fill-safe: white text on each measures >=4.5:1. --destructive above
+     already serves as the "danger" token, so it isn't duplicated here. */
+  --success: hsl(163, 94%, 24%);
+  --success-foreground: hsl(0, 0%, 100%);
+  --warning: hsl(26, 90%, 37%);
+  --warning-foreground: hsl(0, 0%, 100%);
+  --info: hsl(201, 96%, 32%);
+  --info-foreground: hsl(0, 0%, 100%);
+
+  /* Stronger emphasis divider (e.g. section separators, highlighted card
+     borders) — measures 4.58:1 against --background. */
+  --border-strong: hsl(235, 15%, 50%);
+
+  --surface: var(--card);
+  --surface-muted: var(--muted);
+  --surface-elevated: hsl(0, 0%, 100%);
+
+  /* Fixed-dark surface for panels that are deliberately dark regardless of
+     theme (e.g. the hero stats band, the COS 3D demo backdrop) — same value
+     in both :root and .dark below, on purpose, so it never flips with the
+     theme toggle. */
+  --surface-inverse: hsl(238, 45%, 13%);
+  --surface-inverse-foreground: hsl(240, 20%, 95%);
+  --surface-inverse-muted: hsl(235, 20%, 75%);
+  --surface-inverse-border: hsl(235, 15%, 26%);
+  /* Links, focus rings and highlights on the ink surface. --primary is only
+     1.95:1 there, so interactive accents on ink use this token instead. */
+  --surface-inverse-accent: hsl(240, 100%, 85%);
+
+  --shadow-sm: 0 1px 2px 0 rgba(15, 15, 35, 0.05);
+  --shadow-md: 0 4px 12px -2px rgba(15, 15, 35, 0.08), 0 2px 4px -2px rgba(15, 15, 35, 0.05);
+  --shadow-lg: 0 12px 32px -8px rgba(15, 15, 35, 0.14), 0 4px 8px -2px rgba(15, 15, 35, 0.06);
+
+  /* The dark gradient stays dark end to end: every stop carries
+     --surface-inverse-foreground at 4.5:1 or better (enforced by
+     tests/unit/designTokens.test.ts). Do not lighten the end stop again. */
+  --gradient-start: hsl(238, 45%, 13%);
+  --gradient-mid: hsl(238, 42%, 17%);
+  --gradient-end: hsl(238, 40%, 21%);
+  --gradient-light: hsl(240, 40%, 95%);
+
+  /* Typographic-treatment tokens (tracking/leading/weight) behind the
+     .editorial-* classes below. Font-size for heading/subheading/body is
+     intentionally left to Tailwind's responsive text-* utilities at each
+     call site (e.g. `text-4xl md:text-6xl`) rather than baked in here —
+     these tokens capture the part of the "editorial" identity that's
+     constant across breakpoints. Same values as before this became a
+     token layer; theme-independent, so no .dark overrides. */
+  --text-h1-tracking: -0.03em;
+  --text-h1-leading: 1.05;
+  --text-h1-weight: 700;
+  --text-h2-tracking: -0.015em;
+  --text-h2-leading: 1.15;
+  --text-h2-weight: 600;
+  --text-body-tracking: 0.005em;
+  --text-body-leading: 1.65;
+  --text-body-weight: 400;
+  --text-caption-tracking: 0.06em;
+  --text-caption-weight: 600;
+  --text-caption-size: 0.6875rem;
+
+  /* Aliases + a tinted "soft badge" status palette for .dash-* and .st-soft-*
+     (CompanyIntelligencePanel.tsx only) — distinct from the solid-fill
+     --success/--warning/--info above, which are for safe white-text fills. */
+  --surface-page: var(--background);
+  --surface-card: var(--card);
+  --surface-subtle: var(--muted);
+  --text-primary: var(--foreground);
+  --text-secondary: var(--muted-foreground);
+  --border-default: var(--border);
+  --border-interactive: var(--primary);
+  --radius-control: var(--radius-sm);
+  --radius-panel: 1rem;
+  --radius-pill: 999px;
+  --motion-fast: 120ms;
+  --motion-base: 180ms;
+  --motion-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --status-success: #047857;
+  --status-success-bg: rgba(4, 120, 87, 0.1);
+  --status-warning: #b45309;
+  --status-warning-bg: rgba(180, 83, 9, 0.1);
+  --status-danger: #dc2626;
+  --status-danger-bg: rgba(220, 38, 38, 0.1);
+  --status-info: #2563eb;
+  --status-info-bg: rgba(37, 99, 235, 0.1);
+}
+
+.dark {
+  --background: hsl(235, 25%, 7%);
+  --foreground: hsl(240, 20%, 95%);
+  --muted: hsl(235, 18%, 13%);
+  --muted-foreground: hsl(235, 10%, 55%);
+  --popover: hsl(235, 25%, 7%);
+  --popover-foreground: hsl(240, 20%, 95%);
+  --card: hsl(235, 20%, 10%);
+  --card-foreground: hsl(240, 20%, 95%);
+  /* Same rationale as light theme: previous hsl(235,15%,18%) measured 1.32:1
+     against --background. --border stays a soft divider; --input is pushed
+     to the 3:1 non-text UI threshold since it's a functional boundary. */
+  --border: hsl(235, 15%, 26%);
+  --input: hsl(235, 15%, 42%);
+  --primary: hsl(240, 60%, 60%);
+  --primary-foreground: hsl(0, 0%, 100%);
+  --secondary: hsl(235, 18%, 13%);
+  --secondary-foreground: hsl(240, 20%, 95%);
+  --accent: hsl(235, 18%, 15%);
+  --accent-foreground: hsl(240, 20%, 95%);
+  --destructive: hsl(0, 63%, 31%);
+  --destructive-foreground: hsl(0, 0%, 98%);
+  --ring: hsl(240, 60%, 60%);
+  --radius: 0.75rem;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+
+  /* Brighter accent tones read correctly on dark surfaces; text sits on top
+     of these as dark-on-bright rather than white-on-bright, matching how
+     --primary-foreground already behaves relative to --primary. Measured
+     per pair (foreground vs its own background): success 8.12:1, warning
+     9.71:1, info 8.11:1. */
+  --success: hsl(158, 64%, 52%);
+  --success-foreground: hsl(160, 60%, 10%);
+  --warning: hsl(43, 96%, 56%);
+  --warning-foreground: hsl(38, 60%, 10%);
+  --info: hsl(198, 93%, 60%);
+  --info-foreground: hsl(201, 60%, 10%);
+
+  --border-strong: hsl(235, 15%, 55%);
+
+  --surface: var(--card);
+  --surface-muted: var(--muted);
+  --surface-elevated: hsl(235, 20%, 13%);
+
+  --surface-inverse: hsl(238, 45%, 13%);
+  --surface-inverse-foreground: hsl(240, 20%, 95%);
+  --surface-inverse-muted: hsl(235, 20%, 75%);
+  --surface-inverse-border: hsl(235, 15%, 26%);
+  --surface-inverse-accent: hsl(240, 100%, 85%);
+
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 12px -2px rgba(0, 0, 0, 0.4), 0 2px 4px -2px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 12px 32px -8px rgba(0, 0, 0, 0.5), 0 4px 8px -2px rgba(0, 0, 0, 0.35);
+
+  --gradient-start: hsl(238, 45%, 13%);
+  --gradient-mid: hsl(238, 42%, 17%);
+  --gradient-end: hsl(238, 40%, 21%);
+  --gradient-light: hsl(235, 25%, 12%);
+
+  --surface-page: var(--background);
+  --surface-card: var(--card);
+  --surface-subtle: var(--muted);
+  --text-primary: var(--foreground);
+  --text-secondary: var(--muted-foreground);
+  --border-default: var(--border);
+  --border-interactive: var(--primary);
+  --radius-control: var(--radius-sm);
+  --radius-panel: 1rem;
+  --radius-pill: 999px;
+  --motion-fast: 120ms;
+  --motion-base: 180ms;
+  --motion-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --status-success: #34d399;
+  --status-success-bg: rgba(52, 211, 153, 0.12);
+  --status-warning: #fbbf24;
+  --status-warning-bg: rgba(251, 191, 36, 0.12);
+  --status-danger: #f87171;
+  --status-danger-bg: rgba(248, 113, 113, 0.12);
+  --status-info: #60a5fa;
+  --status-info-bg: rgba(96, 165, 250, 0.12);
+}
+
+@layer utilities {
+  .theme-gradient {
+    background: linear-gradient(180deg, var(--gradient-start) 0%, var(--gradient-mid) 40%, var(--gradient-end) 100%);
+  }
+
+  .theme-gradient-soft {
+    background: linear-gradient(180deg, var(--gradient-light) 0%, var(--background) 100%);
+  }
+
+  .theme-gradient-reverse {
+    background: linear-gradient(0deg, var(--gradient-start) 0%, var(--gradient-mid) 60%, var(--gradient-end) 100%);
+  }
+
+  .theme-gradient-horizontal {
+    background: linear-gradient(90deg, var(--gradient-start) 0%, var(--gradient-mid) 50%, var(--gradient-end) 100%);
+  }
+
+  /* Static surface — no interaction affordance. Use .theme-card-interactive
+     for cards that are themselves a click/tap target. */
+  .theme-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .theme-card-interactive {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+  .theme-card-interactive:hover,
+  .theme-card-interactive:focus-visible {
+    box-shadow: var(--shadow-md);
+    border-color: var(--primary);
+  }
+
+  .glass-card {
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: var(--radius);
+  }
+  .dark .glass-card {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.08);
+  }
+
+  .brutalist-border {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+
+  .brutalist-border-strong {
+    border: 1px solid var(--primary);
+    border-radius: var(--radius);
+  }
+
+  .editorial-heading {
+    letter-spacing: var(--text-h1-tracking);
+    line-height: var(--text-h1-leading);
+    font-weight: var(--text-h1-weight);
+  }
+
+  .editorial-subheading {
+    letter-spacing: var(--text-h2-tracking);
+    line-height: var(--text-h2-leading);
+    font-weight: var(--text-h2-weight);
+  }
+
+  .editorial-body {
+    letter-spacing: var(--text-body-tracking);
+    line-height: var(--text-body-leading);
+    font-weight: var(--text-body-weight);
+  }
+
+  .editorial-caption {
+    letter-spacing: var(--text-caption-tracking);
+    text-transform: uppercase;
+    font-weight: var(--text-caption-weight);
+    font-size: var(--text-caption-size);
+  }
+
+  /* Named type scale. Size, leading, weight and tracking travel together so pages stop choosing
+     them one by one. Fluid between 360px and 1280px wide. */
+  .type-display { font-size: clamp(2.25rem, 1.6rem + 2.6vw, 3.5rem); line-height: 1.08; font-weight: 700; letter-spacing: -0.025em; }
+  .type-h1 { font-size: clamp(2rem, 1.6rem + 1.6vw, 2.75rem); line-height: 1.12; font-weight: 700; letter-spacing: -0.02em; }
+  .type-h2 { font-size: clamp(1.5rem, 1.3rem + 0.8vw, 2rem); line-height: 1.2; font-weight: 650; letter-spacing: -0.015em; }
+  .type-h3 { font-size: 1.125rem; line-height: 1.35; font-weight: 650; letter-spacing: -0.005em; }
+  .type-lead { font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem); line-height: 1.55; font-weight: 400; }
+  .type-body { font-size: 1rem; line-height: 1.6; font-weight: 400; }
+  .type-caption { font-size: 0.8125rem; line-height: 1.4; font-weight: 600; letter-spacing: 0.04em; }
+
+  .editorial-divider {
+    height: 1px;
+    background: var(--border);
+  }
+
+  .grain {
+    position: relative;
+  }
+}
+
+@keyframes float {
+  0%, 100% { 
+    transform: translateY(0px) rotate(0deg) scale(1); 
+  }
+  50% { 
+    transform: translateY(-20px) rotate(180deg) scale(1.1); 
+  }
+}
+
+@keyframes spin-slow {
+  0% { 
+    transform: rotate(0deg) scale(1); 
+  }
+  50% { 
+    transform: rotate(180deg) scale(1.05); 
+  }
+  100% { 
+    transform: rotate(360deg) scale(1); 
+  }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.animate-float {
+  animation: float 4s ease-in-out infinite;
+}
+
+.animate-spin-slow {
+  animation: spin-slow 8s linear infinite;
+}
+
+.animate-shimmer {
+  animation: shimmer 3s ease-in-out infinite;
+  background-size: 200% 100%;
+}
+
+@media (max-width: 768px) {
+  button, .cursor-pointer, [role="button"] {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  /* Opt-out for dense clusters of small controls (A-Z letter grids, numbered
+     pagination) where inflating every button to 44px would overflow/wrap the
+     layout. WCAG 2.5.8 allows an undersized target when adjacent targets have
+     sufficient spacing between centers — these clusters keep >=8px gaps. */
+  [data-compact-target] {
+    min-height: 0;
+    min-width: 0;
+  }
+}
+
+/* iOS Safari zooms the page when a focused text field is under 16px and does
+   not zoom back out. Several fields set a smaller font (Input size="sm", and
+   inline-styled inputs in the Pro dashboard), so enforce the floor here
+   instead of per component. !important is needed to beat inline styles. */
+@media (max-width: 768px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]):not([type="submit"]):not([type="button"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* ─── Reduced motion: disable all decorative animations ─────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .animate-float,
+  .animate-spin-slow,
+  .animate-shimmer {
+    animation: none !important;
+  }
+
+  .shimmer-border::before {
+    animation: none !important;
+  }
+
+  .scan-line {
+    animation: none !important;
+    opacity: 0.4;
+  }
+
+  .badge-live-dot,
+  .urgency-dot {
+    animation: none !important;
+  }
+}
+
+.mobile-scroll {
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+}
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+.fas {
+  font-family: "Font Awesome 6 Free";
+  font-weight: 900;
+}
+.fa-file-pdf:before { content: "\f1c1"; }
+
+/* ─── Premium Animation Keyframes ───────────────────────────────────────────── */
+
+@keyframes pulse-glow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(99, 102, 241, 0);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 16px 4px rgba(99, 102, 241, 0.18);
+    transform: scale(1.03);
+  }
+}
+
+@keyframes shimmer-border {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes slide-up-fade {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes scan-line {
+  0%   { top: 0%; opacity: 0.8; }
+  100% { top: 100%; opacity: 0; }
+}
+
+@keyframes counting-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── Icon Tile — Glassmorphism ─────────────────────────────────────────────── */
+.icon-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius);
+  padding: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(8px);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.icon-tile:hover {
+  transform: translateY(-2px);
+}
+
+/* ─── Glow color variants for feature cards ─────────────────────────────────── */
+.glow-red { box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.15); }
+.glow-amber { box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.15); }
+.glow-teal { box-shadow: 0 0 0 1px rgba(20, 184, 166, 0.15); }
+.glow-indigo { box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.15); }
+
+.glow-red:hover   { box-shadow: 0 8px 32px -4px rgba(239, 68, 68, 0.22), 0 0 0 1px rgba(239, 68, 68, 0.25); }
+.glow-amber:hover { box-shadow: 0 8px 32px -4px rgba(245, 158, 11, 0.22), 0 0 0 1px rgba(245, 158, 11, 0.25); }
+.glow-teal:hover  { box-shadow: 0 8px 32px -4px rgba(20, 184, 166, 0.22), 0 0 0 1px rgba(20, 184, 166, 0.25); }
+.glow-indigo:hover { box-shadow: 0 8px 32px -4px rgba(99, 102, 241, 0.22), 0 0 0 1px rgba(99, 102, 241, 0.25); }
+
+/* ─── Gradient text utilities ────────────────────────────────────────────────── */
+.text-gradient-emerald {
+  background: linear-gradient(90deg, #10b981, #14b8a6);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.text-gradient-red {
+  background: linear-gradient(90deg, #f87171, #fca5a5);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ─── Live data badge ────────────────────────────────────────────────────────── */
+.badge-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid rgba(16, 185, 129, 0.2);
+  color: #10b981;
+}
+.dark .badge-live {
+  color: #34d399;
+  background: rgba(16, 185, 129, 0.1);
+}
+.badge-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #10b981;
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  flex-shrink: 0;
+}
+
+/* ─── Shimmer border for premium components ──────────────────────────────────── */
+.shimmer-border {
+  position: relative;
+}
+.shimmer-border::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(99,102,241,0.5), rgba(16,185,129,0.3), rgba(99,102,241,0.5));
+  background-size: 200% 200%;
+  animation: shimmer-border 4s ease infinite;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: destination-out;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* ─── Document scan line animation ──────────────────────────────────────────── */
+.scan-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, rgba(16, 185, 129, 0.7), transparent);
+  animation: scan-line 2.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* ─── Urgency pulse dot ──────────────────────────────────────────────────────── */
+.urgency-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fca5a5;
+  animation: pulse 1.2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  flex-shrink: 0;
+}
+
+/* ─── OTP Input boxes ────────────────────────────────────────────────────────── */
+.otp-box {
+  width: 42px;
+  height: 52px;
+  text-align: center;
+  font-size: 1.375rem;
+  font-weight: 700;
+  font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
+  border-radius: 10px;
+  border: 2px solid var(--border);
+  background: var(--card);
+  color: var(--foreground);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  outline: none;
+}
+.otp-box:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+}
+.otp-box:not(:placeholder-shown) {
+  border-color: hsl(240, 55%, 55%);
+  background: hsl(240, 60%, 97%);
+}
+.dark .otp-box:not(:placeholder-shown) {
+  background: hsl(235, 25%, 12%);
+}
+
+/* ─── Soft status badges + dashboard primitives (CompanyIntelligencePanel.tsx) ── */
+@layer utilities {
+  .st-soft {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    border: 1px solid transparent;
+    white-space: nowrap;
+  }
+  .st-soft-success { color: var(--status-success); background: var(--status-success-bg); border-color: color-mix(in srgb, var(--status-success) 30%, transparent); }
+  .st-soft-warning { color: var(--status-warning); background: var(--status-warning-bg); border-color: color-mix(in srgb, var(--status-warning) 30%, transparent); }
+  .st-soft-danger { color: var(--status-danger); background: var(--status-danger-bg); border-color: color-mix(in srgb, var(--status-danger) 30%, transparent); }
+  .st-soft-info { color: var(--status-info); background: var(--status-info-bg); border-color: color-mix(in srgb, var(--status-info) 30%, transparent); }
+  .st-soft-neutral { color: var(--text-secondary); background: var(--surface-subtle); border-color: var(--border-default); }
+
+  .dash-card {
+    background: var(--surface-card);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-panel);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 4px 16px rgba(0, 0, 0, 0.06);
+  }
+  .dash-label {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .dash-title { font-size: 1.375rem; font-weight: 800; color: var(--text-primary); line-height: 1.2; }
+  .dash-h2 { font-size: 1.125rem; font-weight: 800; color: var(--text-primary); line-height: 1.25; }
+  .dash-body { font-size: 0.875rem; color: var(--text-secondary); line-height: 1.55; }
+  .dash-meta { font-size: 0.75rem; color: var(--text-secondary); line-height: 1.4; }
+  .dash-row { display: flex; align-items: center; gap: 0.75rem; }
+  .dash-col { display: flex; flex-direction: column; }
+  .dash-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4375rem;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    border: none;
+    border-radius: var(--radius-pill);
+    padding: 0.5625rem 1.125rem;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 2px 12px color-mix(in srgb, var(--primary) 30%, transparent);
+    transition: background-color var(--motion-fast) var(--motion-ease), box-shadow var(--motion-base) var(--motion-ease);
+  }
+  .dash-btn-primary:hover { filter: brightness(1.08); }
+  .dash-btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+  .dash-input {
+    width: 100%;
+    padding: 0.625rem 0.875rem;
+    background: var(--surface-page);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-control);
+    color: var(--text-primary);
+    font-size: 0.875rem;
+    outline: none;
+    box-sizing: border-box;
+    transition: border-color var(--motion-fast) var(--motion-ease), box-shadow var(--motion-fast) var(--motion-ease);
+  }
+  .dash-input:focus-visible {
+    border-color: var(--border-interactive);
+    box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--ring);
+  }
+  .dash-chip {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-default);
+    background: var(--surface-subtle);
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+}
+

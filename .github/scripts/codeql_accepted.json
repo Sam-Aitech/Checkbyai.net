@@ -1,0 +1,22 @@
+[
+  {
+    "rule": "js/clear-text-cookie",
+    "path": "server/auth.ts",
+    "reason": "False positive: sessionCookieOptions() sets secure: true in production (server/utils/sessionSecurity.ts)."
+  },
+  {
+    "rule": "js/missing-token-validation",
+    "path": "server/auth.ts",
+    "reason": "Accepted risk: sameSite lax session cookie, JSON API without cross-origin writes; inline codeql suppression is ignored by the CLI."
+  },
+  {
+    "rule": "js/insufficient-password-hash",
+    "path": "server/utils/brevoBackup.ts",
+    "reason": "False positive: hashes an idempotency key, not a password."
+  },
+  {
+    "rule": "py/clear-text-logging-sensitive-data",
+    "path": "backend/benchmark_verifier.py",
+    "reason": "False positive: prints a benchmark confidence score from a script."
+  }
+]

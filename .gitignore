@@ -1,0 +1,63 @@
+node_modules
+dist
+.DS_Store
+server/public
+vite.config.ts.*
+*.tar.gz
+.claude/
+.agents/
+.continue/
+.mcp.json
+.venv/
+# ETL SQLite snapshots — environment-local, not for source control
+backend/etl_sponsors.db
+# Pipeline binaries — installed locally via scripts/setup-binaries.sh, never committed
+bin/qsv
+bin/csvdiff
+*.exe
+
+# Cryptographic keys / certificates
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Test coverage output
+coverage
+
+# ── Secrets: never commit local env files (.env.example is the only tracked reference) ──
+.env
+.env.*
+!.env.example
+
+# ── PII / user-generated data: runtime-local only ──
+# Uploaded documents (multer dest + uploadGuard UPLOADS_DIR)
+uploads/
+# Daily Home Office register archives (company data, ~140k rows/day) —
+# runtime ETL reads these from local disk; rebuild gap-days from DB via
+# buildGapDayDiff() if missing after a fresh clone.
+data/archives/
+
+# Local DB / scratch
+*.sqlite3
+*.db-journal
+
+# ── Python sidecar artifacts ──
+__pycache__/
+*.py[cod]
+.pytest_cache/
+uv-cache/
+
+# Forensic corpus (red-team fixtures): keep in a separate private store, never in this repo
+data/forensic-corpus/
+
+# Playwright run artifacts
+test-results/
+playwright-report/
+
+# Private red-team tests (live in the private lab repo)
+*.private.test.ts
+
+# code-review-graph index
+.code-review-graph/
+/generated-artifacts/

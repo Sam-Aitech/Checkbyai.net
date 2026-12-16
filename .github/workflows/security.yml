@@ -1,0 +1,133 @@
+name: Security Scan
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    # Run every Monday at 09:00 UTC
+    - cron: '0 9 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # Non-PR runs get their own group. A newer push must not replace a pending main run: each
+  # differential scan uses its own `before` commit as baseline, so the replaced push would go unscanned.
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  # Superseded PR runs are cancelled. Main and scheduled runs always finish.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # Weekly and on demand only. PR and push audits are enforced by audit-ci in ci.yml.
+  # The weekly run still catches advisories published against an unchanged lockfile.
+  dependency-audit:
+    name: Dependency Audit
+    if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --prefer-offline
+
+      # Same policy and allowlist as CI (audit-ci.jsonc), so the two gates cannot disagree.
+      - name: Run audit-ci (fail on high/critical, honours allowlist)
+        run: npm run audit
+
+  # Rule-based scanners (replace CodeQL, which needs paid GitHub Code Security on
+  # private repos). Findings fail the job; nothing is uploaded to the Security tab.
+  #
+  # Run-all semantics: each scanner step is continue-on-error and runs even if an earlier
+  # scanner failed. The gate step then fails the job if any scanner did not succeed.
+  scanners:
+    name: Secret scan and SAST
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        id: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          fetch-depth: 0
+
+      - name: TruffleHog Secret Scan
+        id: trufflehog
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        uses: trufflesecurity/trufflehog@4ef51f69ca6347aaa76a5e64a87eac9c0c909f71  # v3.100.1
+        with:
+          path: ./
+          base: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          head: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+          extra_args: --only-verified
+
+      - name: Setup Python
+        id: python
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7
+        with:
+          python-version: '3.11'
+
+      - name: Semgrep (JS/TS, Actions)
+        id: semgrep
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        env:
+          SEMGREP_SEND_METRICS: 'off'
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          set -euo pipefail
+          pip install "semgrep==1.95.0" "setuptools<81"
+          args=(scan --metrics=off --severity ERROR
+            --config p/typescript --config p/nodejs --config p/github-actions
+            --exclude '**/__tests__/**' --exclude '*.test.ts' --exclude node_modules --exclude dist
+            server client/src shared .github/workflows)
+          if [ "$EVENT_NAME" = "schedule" ] || [ -z "${BASE_SHA:-}" ] || [ "${BASE_SHA}" = "0000000000000000000000000000000000000000" ]; then
+            semgrep "${args[@]}"
+          else
+            semgrep "${args[@]}" --error --baseline-commit "$BASE_SHA"
+          fi
+
+      - name: Bandit (Python sidecar)
+        id: bandit
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          pip install "bandit==1.8.0"
+          # B104 skipped: the sidecar's dev entrypoint intentionally binds 0.0.0.0 inside its
+          # container (backend/main.py, run_backend.py). Editing that line makes SonarCloud
+          # count it as new code (python:S8392), so it is suppressed here instead of inline.
+          bandit -r backend -ll -ii --skip B104 -x backend/test_cos_verifier.py,backend/test_integration.py
+
+      - name: Gate on scanner results
+        if: ${{ !cancelled() }}
+        env:
+          CHECKOUT: ${{ steps.checkout.outcome }}
+          PYTHON: ${{ steps.python.outcome }}
+          TRUFFLEHOG: ${{ steps.trufflehog.outcome }}
+          SEMGREP: ${{ steps.semgrep.outcome }}
+          BANDIT: ${{ steps.bandit.outcome }}
+        run: |
+          failed=""
+          [ "$CHECKOUT" = success ] || failed="$failed checkout"
+          [ "$PYTHON" = success ] || failed="$failed setup-python"
+          [ "$TRUFFLEHOG" = success ] || failed="$failed trufflehog"
+          [ "$SEMGREP" = success ] || failed="$failed semgrep"
+          [ "$BANDIT" = success ] || failed="$failed bandit"
+          if [ -n "$failed" ]; then
+            echo "::error::Security scan did not pass:$failed"
+            exit 1
+          fi
+          echo "All security scanners passed."

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://raw.githubusercontent.com/IBM/audit-ci/main/docs/schema.json",
+  "high": true,
+  // Policy: allowlist ONLY holds actively-tracked, time-boxed exceptions.
+  // Each entry MUST carry a `review by YYYY-MM-DD` comment; expired entries
+  // fail review and must be removed (fix the advisory or drop the package).
+  // Last renewal: 2026-09-26 — previous entries (axios CVE-2026-42043,
+  // fast-xml-builder CVE-2026-44665, review-by 2026-08-15) removed: neither
+  // advisory is present in the current dependency tree.
+  // Known moderates (non-gating, `high: true` only), reviewed 2026-09-26:
+  //   csv-parse GHSA-8cw4-87c7-c6xx — `columns` option only; our 3 call sites
+  //   (csvArchiver/csvFingerprintBuilder/sponsorListFetcher) never pass
+  //   `columns`, so the vulnerable path is unreachable. Bump to 7.x only
+  //   after confirming v7 breaking changes against those call sites.
+  // Removed 2026-12-13: the zod override for @mendable/firecrawl-js and firecrawl (GHSA-mrhx-c7xc-m3w5).
+  //   Firecrawl was dropped from the app (FIRECRAWL_API_KEY was never set in production), so the
+  //   zod 3 copy it pulled in is gone and no override is needed.
+  // Override (not an allowlist entry), added 2026-10-25: package.json `overrides` pins
+  //   @opentelemetry/api to ~1.9.1. @sentry/node 10.x asks for ^1.9.1, which npm resolves to
+  //   1.10.0, but the OpenTelemetry SDK packages Sentry pulls in (core, resources, sdk-trace-base,
+  //   all 2.12.0) declare support only up to <1.10.0, so `npm ls` reports an invalid peer.
+  //   review by 2026-12-01: drop the override once those packages accept api 1.10.
+  "allowlist": []
+}

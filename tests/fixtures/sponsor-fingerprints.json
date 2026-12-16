@@ -1,0 +1,236 @@
+{
+  "_comment": "Generated from server/utils/sponsorListFetcher.ts generateFingerprint and server/utils/sponsorCsvColumns.ts. Asserted by tests/unit/sponsorFingerprintParity.test.ts (TypeScript) and backend/test_sponsor_etl_cron.py (Python). Regenerate only when the TypeScript algorithm intentionally changes, then update the Python port.",
+  "fingerprints": [
+    {
+      "description": "simple name",
+      "name": "Google LLC",
+      "city": "London",
+      "route": "Skilled Worker",
+      "fingerprint": "google|london|skilled worker"
+    },
+    {
+      "description": "trailing punctuation",
+      "name": "ACME Corp.",
+      "city": "Leeds",
+      "route": "Skilled Worker",
+      "fingerprint": "acme|leeds|skilled worker"
+    },
+    {
+      "description": "apostrophe and ampersand",
+      "name": "O'Brien & Sons Ltd",
+      "city": "Bristol",
+      "route": "Temporary Worker",
+      "fingerprint": "obrien sons|bristol|temporary worker"
+    },
+    {
+      "description": "excess whitespace trimmed in all three fields",
+      "name": "  Big  Space   Company  ",
+      "city": "  Manchester  ",
+      "route": "  Skilled Worker  ",
+      "fingerprint": "big space|manchester|skilled worker"
+    },
+    {
+      "description": "accented characters are stripped",
+      "name": "Université de Paris",
+      "city": "Paris",
+      "route": "Skilled Worker",
+      "fingerprint": "universit de paris|paris|skilled worker"
+    },
+    {
+      "description": "parentheses and the uk suffix word",
+      "name": "Tech 2000 (UK)",
+      "city": "Reading",
+      "route": "Skilled Worker",
+      "fingerprint": "tech 2000|reading|skilled worker"
+    },
+    {
+      "description": "empty town",
+      "name": "NHS Foundation Trust",
+      "city": "",
+      "route": "Skilled Worker",
+      "fingerprint": "nhs foundation trust||skilled worker"
+    },
+    {
+      "description": "em-dash",
+      "name": "Zhao & Associates — Beijing",
+      "city": "London",
+      "route": "Skilled Worker",
+      "fingerprint": "zhao associates beijing|london|skilled worker"
+    },
+    {
+      "description": "several suffix words removed",
+      "name": "Acme Holdings Group Ltd",
+      "city": "London",
+      "route": "Skilled Worker",
+      "fingerprint": "acme|london|skilled worker"
+    },
+    {
+      "description": "name that normalises to nothing",
+      "name": "Ltd",
+      "city": "London",
+      "route": "Skilled Worker",
+      "fingerprint": "|london|skilled worker"
+    },
+    {
+      "description": "underscore is kept",
+      "name": "snake_case_name Ltd",
+      "city": "York",
+      "route": "Skilled Worker",
+      "fingerprint": "snake_case_name|york|skilled worker"
+    },
+    {
+      "description": "non-breaking spaces",
+      "name": "Café Nero Limited",
+      "city": "London",
+      "route": "Skilled Worker",
+      "fingerprint": "caf nero|london|skilled worker"
+    },
+    {
+      "description": "tab characters",
+      "name": "Tab\tSeparated\tCo",
+      "city": "London",
+      "route": "Skilled Worker",
+      "fingerprint": "tab separated|london|skilled worker"
+    },
+    {
+      "description": "dotted capital I lower-cases to ASCII i plus a combining mark",
+      "name": "İstanbul Foods Ltd",
+      "city": "London",
+      "route": "Skilled Worker",
+      "fingerprint": "istanbul foods|london|skilled worker"
+    },
+    {
+      "description": "Kelvin sign lower-cases to ASCII k",
+      "name": "Kelvin Labs",
+      "city": "London",
+      "route": "Skilled Worker",
+      "fingerprint": "kelvin labs|london|skilled worker"
+    },
+    {
+      "description": "route is lower-cased",
+      "name": "Mixed CASE Route",
+      "city": "London",
+      "route": "SKILLED WORKER",
+      "fingerprint": "mixed case route|london|skilled worker"
+    },
+    {
+      "description": "empty route",
+      "name": "Town With County",
+      "city": "St. Albans",
+      "route": "",
+      "fingerprint": "town with county|st albans|"
+    },
+    {
+      "description": "byte order mark is whitespace",
+      "name": "﻿BOM Prefixed Ltd",
+      "city": "London",
+      "route": "Skilled Worker",
+      "fingerprint": "bom prefixed|london|skilled worker"
+    }
+  ],
+  "columns": [
+    {
+      "header": [
+        "Organisation Name",
+        "Town/City",
+        "County",
+        "Type & Rating",
+        "Route"
+      ],
+      "expected": {
+        "nameIdx": 0,
+        "townIdx": 1,
+        "countyIdx": 2,
+        "typeIdx": 3,
+        "routeIdx": 4,
+        "statusIdx": -1,
+        "licenceTypeIdx": -1,
+        "ratingIdx": -1,
+        "lastUpdatedIdx": -1,
+        "licenceNumberIdx": -1
+      }
+    },
+    {
+      "header": [
+        "Sponsor Licence Number",
+        "Organisation Name",
+        "TierRating",
+        "Migrant Classification",
+        "Sponsor Status"
+      ],
+      "expected": {
+        "nameIdx": 1,
+        "townIdx": -1,
+        "countyIdx": -1,
+        "typeIdx": 2,
+        "routeIdx": 3,
+        "statusIdx": 4,
+        "licenceTypeIdx": -1,
+        "ratingIdx": -1,
+        "lastUpdatedIdx": -1,
+        "licenceNumberIdx": 0
+      }
+    },
+    {
+      "header": [
+        "Organisation Name",
+        "Town/City",
+        "County",
+        "Type & Rating",
+        "Route",
+        "Last Updated"
+      ],
+      "expected": {
+        "nameIdx": 0,
+        "townIdx": 1,
+        "countyIdx": 2,
+        "typeIdx": 3,
+        "routeIdx": 4,
+        "statusIdx": -1,
+        "licenceTypeIdx": -1,
+        "ratingIdx": -1,
+        "lastUpdatedIdx": 5,
+        "licenceNumberIdx": -1
+      }
+    },
+    {
+      "header": [
+        " organisation name ",
+        "TOWN/CITY",
+        "COUNTY",
+        "Tier Rating",
+        "Migrant Classification"
+      ],
+      "expected": {
+        "nameIdx": 0,
+        "townIdx": 1,
+        "countyIdx": 2,
+        "typeIdx": 3,
+        "routeIdx": 4,
+        "statusIdx": -1,
+        "licenceTypeIdx": -1,
+        "ratingIdx": -1,
+        "lastUpdatedIdx": -1,
+        "licenceNumberIdx": -1
+      }
+    },
+    {
+      "header": [
+        "Something Else",
+        "Unrelated"
+      ],
+      "expected": {
+        "nameIdx": -1,
+        "townIdx": -1,
+        "countyIdx": -1,
+        "typeIdx": -1,
+        "routeIdx": -1,
+        "statusIdx": -1,
+        "licenceTypeIdx": -1,
+        "ratingIdx": -1,
+        "lastUpdatedIdx": -1,
+        "licenceNumberIdx": -1
+      }
+    }
+  ]
+}

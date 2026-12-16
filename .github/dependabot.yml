@@ -1,0 +1,68 @@
+version: 2
+updates:
+  # Python (uv) — backend sidecar
+  - package-ecosystem: "uv"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    groups:
+      # One PR per week for minor and patch bumps instead of one per package: every PR pays for a
+      # full CI run on the PR and again on main. Majors stay separate so they get their own review.
+      python-minor:
+        update-types: ["minor", "patch"]
+
+  # npm — primary surface (Express, Stripe, React, Vite, etc.)
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 10
+    groups:
+      # react / react-dom (and their types) must always move together: a lone react-dom
+      # major bump breaks the browser app. tests/unit/reactVersions.test.ts enforces it.
+      react:
+        patterns:
+          - "react"
+          - "react-dom"
+          - "@types/react"
+          - "@types/react-dom"
+      production-minor:
+        dependency-type: "production"
+        update-types: ["minor", "patch"]
+      dev-minor:
+        dependency-type: "development"
+        update-types: ["minor", "patch"]
+    ignore:
+      # Every @sentry/node 11.x depends on the Sentry CLI package `sentry`, licensed under the
+      # Functional Source License (FSL-1.1-Apache-2.0), which the org's Socket license policy
+      # rejects. Stay on 10.x. Drop this once the policy allows FSL or 11.x
+      # no longer pulls the CLI in. Re-checked 2026-12-11: @sentry/node 11.27.0 reaches
+      # `sentry ^0.50.0` (FSL-1.1-Apache-2.0) through @sentry/bundler-plugins. Review by 2027-03-01.
+      - dependency-name: "@sentry/node"
+        update-types: ["version-update:semver-major"]
+      # typescript 7 cannot be linted yet: the newest typescript-eslint (8.75.0) declares the peer
+      # range `typescript: >=4.8.4 <6.1.0`, so ESLint fails before the type check runs (PR 241), and
+      # tsconfig still uses `baseUrl`. Stay on 5.x until typescript-eslint supports TypeScript 7.
+      # review by 2027-03-01.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+
+  # GitHub Actions — workflow pins
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    groups:
+      # Pins move together: one CI run instead of one per action.
+      actions:
+        patterns:
+          - "*"
+
+  # Docker — Dockerfile base images (node:22-alpine)
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5

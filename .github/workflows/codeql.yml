@@ -1,0 +1,77 @@
+# Weekly CodeQL deep scan. Scheduled and manual only: it never runs on push or pull
+# request, so it costs no minutes on the PR path and blocks nothing.
+#
+# This repo is private and does not have GitHub Code Security, so SARIF upload to the
+# Security tab is rejected. Results are therefore kept as a workflow artifact
+# (upload: never + upload-artifact) instead of failing the run at the upload step.
+# Each run's summary page lists finding counts, rules and locations per language; the
+# full SARIF is in the "codeql-sarif-<language>" artifact.
+#
+# Expected warnings: "does not have permission to access the CodeQL Action API endpoints"
+# and the fallback to the bundled CodeQL CLI. The cause is "Code scanning is not enabled
+# for this repository", not a missing permission (security-events: write did not help),
+# so they are harmless and not worth granting more access to silence.
+#
+# Reviewed false positives are listed in .github/scripts/codeql_accepted.json (rule plus
+# file path) and shown as "accepted" in the summary instead of as new findings.
+#
+# If Code Security is ever enabled, set `upload: always` and drop the artifact step.
+name: CodeQL
+
+on:
+  schedule:
+    - cron: "24 11 * * 2"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: codeql
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read # needed by CodeQL in private repositories
+      packages: read # fetch CodeQL packs
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [actions, javascript-typescript, python]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+
+      - name: Perform CodeQL analysis
+        uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          category: "/language:${{ matrix.language }}"
+          upload: never
+          upload-database: false
+          output: sarif-results
+
+      - name: Summarize findings
+        if: always()
+        env:
+          LANGUAGE: ${{ matrix.language }}
+        run: python3 .github/scripts/codeql_summary.py sarif-results "$LANGUAGE" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload SARIF results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: codeql-sarif-${{ matrix.language }}
+          path: sarif-results
+          retention-days: 30
+          if-no-files-found: warn

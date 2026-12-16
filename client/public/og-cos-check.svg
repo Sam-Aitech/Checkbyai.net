@@ -1,0 +1,31 @@
+<svg width="1200" height="630" viewBox="0 0 1200 630" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0F1030"/>
+      <stop offset="0.55" stop-color="#1F2068"/>
+      <stop offset="1" stop-color="#3434B2"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+
+  <!-- Large cropped brand mark, right side -->
+  <g transform="translate(730 -70) scale(15)" opacity="0.22">
+    <path d="M26.6 7.6A14 14 0 1 0 31 28.6" stroke="#C7D2FE" stroke-width="6" stroke-linecap="round"/>
+    <path d="M14.5 20.5 19.5 25.5 33 9.5" stroke="#34D399" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Lockup -->
+  <g transform="translate(80 72) scale(1.9)">
+    <path d="M26.6 7.6A14 14 0 1 0 31 28.6" stroke="#A5B4FC" stroke-width="6" stroke-linecap="round"/>
+    <path d="M14.5 20.5 19.5 25.5 33 9.5" stroke="#34D399" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="170" y="122" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="50" font-weight="700" letter-spacing="-1" fill="#FFFFFF">CheckBy<tspan fill="#A5B4FC">AI</tspan></text>
+
+  <!-- Message: wording taken from the /cos-pricing page description; no genuineness claim -->
+  <text x="80" y="290" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="76" font-weight="800" letter-spacing="-2" fill="#FFFFFF">Certificate of Sponsorship</text>
+  <text x="80" y="376" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="76" font-weight="800" letter-spacing="-2" fill="#FFFFFF">risk check</text>
+  <text x="80" y="452" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="32" font-weight="500" fill="#C7D2FE">Hidden metadata, formatting and reference-pattern signals</text>
+  <text x="80" y="498" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="32" font-weight="500" fill="#C7D2FE">for human review, not a visa decision.</text>
+
+  <text x="80" y="582" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="600" fill="#34D399">checkbyai.net</text>
+</svg>
