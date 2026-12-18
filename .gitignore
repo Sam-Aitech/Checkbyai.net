@@ -50,6 +50,8 @@ uv-cache/
 
 # Forensic corpus (red-team fixtures): keep in a separate private store, never in this repo
 data/forensic-corpus/
+# Optional co-located private forensic engine (see scripts/start-with-engine.sh)
+forensic-engine/
 
 # Playwright run artifacts
 test-results/
