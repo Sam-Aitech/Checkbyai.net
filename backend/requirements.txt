@@ -11,6 +11,7 @@ python-multipart>=0.0.32     # multipart/form-data (file uploads)
 # --- HTTP / scraping ---
 requests>=2.34.2             # streaming CSV download in sponsor_etl_cron.py
 lxml>=6.1.1                  # XML/HTML parsing (fixes GHSA-vfmq-68hx-4jfw)
+defusedxml>=0.7.1            # XXE-safe XMP XML parsing (main.py _parse_xmp_bytes)
 scrapling[fetchers]>=0.4.14  # Gov.uk sponsor-register URL discovery + job scraper;
                              #   [fetchers] is required for Fetcher/StealthyFetcher
 curl_cffi>=0.16.0            # scrapling static-fetcher transport

@@ -4,7 +4,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 from pypdf import PdfReader
-from lxml import etree
+from defusedxml import ElementTree as DefusedET
 import hmac
 import io
 import logging
@@ -293,13 +293,12 @@ def _write_atomic_temp_pdf(pdf_data: bytes) -> str:
 
 
 def _parse_xmp_bytes(xmp_bytes: bytes) -> Dict[str, str]:
-    """Safely parse XMP XML metadata without XXE / network entity resolution."""
+    """Safely parse XMP XML metadata using defusedxml (blocks XXE / entity expansion)."""
     out: Dict[str, str] = {}
     if not xmp_bytes:
         return out
     try:
-        parser = etree.XMLParser(resolve_entities=False, no_network=True, recover=True)
-        root = etree.fromstring(xmp_bytes, parser=parser)
+        root = DefusedET.fromstring(xmp_bytes)
         if root is None:
             return out
 

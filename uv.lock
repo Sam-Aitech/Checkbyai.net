@@ -14,6 +14,7 @@ overrides = [
     { name = "certifi", specifier = ">=2026.10.23" },
     { name = "click", specifier = ">=8.3.3" },
     { name = "cryptography", specifier = ">=50.0.0" },
+    { name = "defusedxml", specifier = ">=0.7.1" },
     { name = "filelock", specifier = ">=4.2.4" },
     { name = "fsspec", specifier = ">=2026.9.0" },
     { name = "h2", specifier = ">=4.4.1" },
@@ -2943,6 +2944,7 @@ source = { virtual = "." }
 dependencies = [
     { name = "crawl4ai" },
     { name = "curl-cffi" },
+    { name = "defusedxml" },
     { name = "fastapi" },
     { name = "httpx" },
     { name = "lxml" },
@@ -2961,6 +2963,7 @@ dependencies = [
 requires-dist = [
     { name = "crawl4ai", specifier = ">=0.9.2" },
     { name = "curl-cffi", specifier = ">=0.16.0" },
+    { name = "defusedxml", specifier = ">=0.7.1" },
     { name = "fastapi", specifier = ">=0.141.1" },
     { name = "httpx", specifier = ">=0.27.0" },
     { name = "lxml", specifier = ">=6.1.1" },

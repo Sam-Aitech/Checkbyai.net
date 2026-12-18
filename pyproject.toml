@@ -15,6 +15,7 @@ dependencies = [
     "pydantic>=2.13.5",
     "requests>=2.34.2",
     "lxml>=6.1.1",
+    "defusedxml>=0.7.1",
     # [fetchers]: Fetcher/StealthyFetcher (job_scraper.py, find_csv_url.py)
     # import browserforge, msgspec, protego, ... from this extra; plain
     # `scrapling` installs only the parser and those imports fail.
@@ -50,6 +51,7 @@ override-dependencies = [
     "httpx2>=2.16.0",
     "idna>=3.15",
     "lxml>=6.1.1",
+    "defusedxml>=0.7.1",
     "multidict>=6.9.1,<7",
     "nltk>=3.10.4",
     "opentelemetry-api>=1.45.1",
