@@ -198,7 +198,7 @@
     "esbuild": "$esbuild",
     "@opentelemetry/api": "~1.9.1",
     "@tailwindcss/typography": {
-      "postcss-selector-parser": "^6.1.5"
+      "postcss-selector-parser": "^6.1.6"
     },
     "engine.io": {
       ".": ">=6.6.13",
