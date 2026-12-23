@@ -1,6 +1,6 @@
 # UI/UX Brief
 # checkbyai.net
-**Version:** 1.2 | **Status:** Live | **Last Updated:** 2026-11-11
+**Version:** 1.3 | **Status:** Live | **Last Updated:** 2026-12-23
 
 > **2026-09-16 production UX audit remediation (P0/P1):** verdicts fail closed to `inconclusive` (never unknown→Fake); confidence shown as "model certainty N/100 in this verdict"; Home Office separation at every decision point; Free = 1 watch + next-morning digest stated identically on cards, banners, empty states and settings; weeknight ~00:30 UTC + digest timing replaces "moment/real-time"; paused watches listed; intake validates size/type inline with `role=alert`; checkout CTAs expose amount/order ref/retry. See `CHANGELOG.md [Unreleased]`.
 
@@ -72,20 +72,22 @@ Navigation model should prioritize product separation (Sponsor Monitor vs COS Ch
 
 ---
 
-## 5a. Visual System (public funnel)
+## 5a. Visual System (public funnel & harmonized subpages)
 
-Applies to the nav, footer, home, `/pricing`, `/cos-pricing` and `/login`. Other pages inherit tokens, font and button radius and are brought across in follow-ups. Source of truth: `client/src/index.css` (tokens, type scale), `client/src/components/layout/Section.tsx`, `client/src/lib/navigation.ts`.
+Applies to the nav, footer, home, `/pricing`, `/cos-pricing`, `/login`, `/technology`, `/sponsors`, `/sponsor-changes`, `/sponsor/:id`, `/about`, `/api-docs`, and public guide/utility pages (enforced by `tests/unit/designRules.test.ts` and `tests/subpageHarmonization.test.ts`). Source of truth: `client/src/index.css` (tokens, type scale, `.nb-*` parallax stage), `client/src/components/layout/Section.tsx`, `client/src/components/layout/ArchitecturalHeroHeader.tsx`, `client/src/lib/navigation.ts`.
 
-- **Direction:** "register grade". The page should read like a well-kept public record, not a SaaS template.
+- **Direction:** "register grade" architectural precision. The CheckByAI midnight-indigo (`--surface-inverse`), alabaster (`--background`), cobalt (`--primary`), and emerald (`--success`) palette is preserved across both 4K photographic plates and semantic UI cards.
+- **4K multi-plane homepage & 3D stages:** The homepage (`HeroSection.tsx` + `parallaxStageMath.ts`) runs a 5-chapter fixed 16:9 parallax stage using 3840x2160 WebP plates (`client/public/assets/layers/`), bar-free corner chrome hidden at `p = 0`, native `<dialog>` navigation/FAQ sheets, vertical stacking on mobile (`<768px`), and full `prefers-reduced-motion` support. Chapters 2 and 4 embed React Three Fiber 3D telemetry (`SponsorPulseLattice3D.tsx`) and CoS forensic X-ray (`CosForensicScanner3D.tsx`) views, each with an accessible SVG fallback when WebGL is unavailable.
+- **Subpage continuity:** Primary marketing and directory routes (`/pricing`, `/cos-pricing`, `/technology`, `/sponsors`, `/sponsor-changes`, `/about`, `/api-docs`) share `ArchitecturalHeroHeader` (`darkNav`, dimmed 4K architectural plate, single `<h1>`).
 - **Colour:** indigo (`--primary`) is the only interactive colour on light surfaces. Emerald means success or active status, never a CTA. Red and amber are status only. No purple, teal or gray decoration. Use tokens, never raw palette classes or hex values.
-- **Ink surface:** hero, dark nav, footer and closing band use `surface-inverse`. On it, links and focus rings use `surface-inverse-accent` (indigo is only 1.95:1 on ink), and the primary action is `Button variant="inverse"`.
-- **Contrast is tested:** every text pair at 4.5:1 and functional boundaries at 3:1 (`tests/unit/designTokens.test.ts`). `--border` and `--surface-inverse-border` are decorative and exempt. Do not lighten the gradient stops.
+- **Ink surface:** hero, dark nav, architectural headers, footer and closing band use `surface-inverse`. On it, links and focus rings use `surface-inverse-accent` (indigo is only 1.95:1 on ink), and the primary action is `Button variant="inverse"`.
+- **Contrast is tested:** every text pair at 4.5:1 and functional boundaries at 3:1 (`tests/unit/designTokens.test.ts`), complemented by multi-viewport Playwright pixel-contrast audits and `npm run test:e2e:mobile`. `--border` and `--surface-inverse-border` are decorative and exempt. Do not lighten the gradient stops.
 - **Type:** Public Sans (self-hosted). Use the named roles `type-display`, `type-h1`, `type-h2`, `type-h3`, `type-lead`, `type-body`, `type-caption`; do not set heading size per page. One h1 per page, no skipped levels. Sentence case headings.
 - **Shape:** one control radius for every button and input; pills are for status badges only. Borders over shadows. No glow, shimmer, glass or gradient text.
 - **Motion:** no infinite decorative loops; respect reduced motion.
 - **Proof:** use live register data. Do not use testimonials that cannot be verified.
 - **Claims:** prices, plan names, digest times and the refund window come from `alertPlans.ts`, `planTiers.ts` and `RETURN_POLICY`, and are asserted by `tests/unit/planFacts.test.ts`. The home H1 and crawler copy come from `shared/homeCopy.ts`.
-- **Enforcement:** `client/src/lib/designRules.ts` scans the in-scope files listed in `tests/unit/designRules.test.ts`; a page joins that list when it is brought onto the system.
+- **Enforcement:** `client/src/lib/designRules.ts` scans the in-scope files listed in `tests/unit/designRules.test.ts` and `tests/subpageHarmonization.test.ts`; a page joins those lists when it is brought onto the system.
 
 ---
 

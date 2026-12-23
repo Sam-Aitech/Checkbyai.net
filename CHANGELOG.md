@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **4K multi-plane parallax homepage and interactive 3D stages**: upgraded `HeroSection.tsx` onto a 5-chapter architectural scroll stage driven by `client/src/lib/parallaxStageMath.ts` and 19 3840x2160 WebP plates (`client/public/assets/layers/`), with bar-free corner chrome hidden on frame 0, native `<dialog>` navigation and FAQ modals, mobile vertical layout, `prefers-reduced-motion` support, and Playwright QA URL hooks (`?p=`, `?screenshot=1`, `?reducedMotion=1`). Added two React Three Fiber 3D stages (`SponsorPulseLattice3D.tsx` and `CosForensicScanner3D.tsx`, backed by `client/src/lib/forensic3dModel.ts`, with accessible SVG fallbacks when WebGL is unavailable) and an interactive `AlertDigestPreview.tsx` channel switcher.
+- **Unified `ArchitecturalHeroHeader` and site-wide design-system harmonization**: added `client/src/components/layout/ArchitecturalHeroHeader.tsx` (4K architectural backdrop + semantic `surface-inverse` tokens + single `<h1>`) across `/pricing`, `/cos-pricing`, `/technology`, `/sponsors`, `/sponsor-changes`, `/about`, and `/api-docs`, and brought 12 additional subpages onto zero design-rule violations (`tests/subpageHarmonization.test.ts`; expanded `IN_SCOPE` in `tests/unit/designRules.test.ts`).
+
+### Fixed
+- **Live-site UX & data-display defects (Phase 0)**: humanised sponsor licence change labels via `shared/sponsorChangeLabels.ts` (replacing raw enums and fixing revoked rows showing as blue "+ Added" in `SponsorChanges.tsx` and `server/ssr/renderPublicListings.ts`); fixed stuck hero search dropdown state (`client/src/lib/heroSearchState.ts`); grouped multi-route revocations (`client/src/lib/recentRevocations.ts`); aligned alert-limit and UTC timing copy (`client/src/lib/howItWorksCopy.ts`, `HowItWorks.tsx`); balanced the footer 6-column grid (`Footer.tsx`); populated the 2-card annual pricing showcase (Yearly + Pro) on `/pricing` and 3-card summary on home (`PlanSummary.tsx`).
+- **Playwright visual & mobile E2E QA remediation**: rebuilt `w34-parapet-3840.webp` to eliminate opaque black artifacts; repositioned `.cover-title` left of the right basalt pier; fixed mobile top-chrome spacing and `/api-docs` `CodeBlock` horizontal overflow/copy-button layout; raised pricing switcher pills to 44px minimum tap targets (`min-h-11`); restored the inline `log in` button in the `/cos-pricing` visitor banner; and made `scripts/prerender-public.ts` atomic under concurrent Vitest workers using PID-unique temp files and `rename()`.
+
 ### Removed
 
 - **Firecrawl**: removed the optional `@mendable/firecrawl-js` discovery step from `sponsorListFetcher`, its dependency, and the zod overrides that existed only for it. CSV discovery is Cheerio, then the Scrapling fallback. `FIRECRAWL_API_KEY` is no longer read.

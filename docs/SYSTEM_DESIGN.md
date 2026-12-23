@@ -1,6 +1,6 @@
 # System Design Document
 # checkbyai.net
-**Version:** 2.0 | **Last Updated:** 2026-03-20
+**Version:** 2.1 | **Last Updated:** 2026-12-23
 
 ---
 
@@ -55,7 +55,8 @@ External:  gov.uk CSV · Stripe · Resend · Brevo · Twilio · OpenAI/Claude/De
 | Frontend Build | Vite | 5.x |
 | Frontend Framework | React | 18 |
 | UI Components | shadcn/ui + Radix UI | — |
-| CSS | Tailwind CSS | 3.x |
+| 3D & Multi-Plane Visuals | Three.js + React Three Fiber (SVG fallback) + 4K WebP layers | — |
+| CSS | Tailwind CSS | 4.x |
 | ORM | Drizzle ORM | 0.39 |
 | Database | Neon Serverless PostgreSQL | — |
 | DB Driver | @neondatabase/serverless (WebSocket) | 1.x |

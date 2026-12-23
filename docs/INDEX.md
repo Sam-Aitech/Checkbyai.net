@@ -1,5 +1,5 @@
 # checkbyai.net — Documentation Index
-**Last Updated:** 2026-09-26
+**Last Updated:** 2026-12-23
 
 ---
 
@@ -72,6 +72,10 @@ Phase 5: generateHeadline() + monitor_job_runs audit [isTest/isGapDay flags; job
 | `server/utils/tierConfig.ts` | Subscription tier feature gates |
 | `server/db.ts` | Neon PostgreSQL pool + Drizzle ORM |
 | `shared/schema.ts` | Full database schema (source of truth) |
+| `shared/sponsorChangeLabels.ts` | Canonical human-readable labels and semantic tones for sponsor licence change types |
+| `client/src/lib/parallaxStageMath.ts` | Pure 5-chapter 4K parallax stage geometry, wipe windows, and QA URL parameter parser |
+| `client/src/components/layout/ArchitecturalHeroHeader.tsx` | Shared dark-surface 4K architectural hero header for harmonized public subpages |
+| `client/src/components/three/` | Interactive R3F 3D stages (`SponsorPulseLattice3D`, `CosForensicScanner3D`) with SVG fallbacks |
 | `scripts/seed-migration-history.ts` | Prod cutover: records drifted migrations in `drizzle.__drizzle_migrations` (`npm run db:seed-history`) |
 
 ### Binary Dependencies
