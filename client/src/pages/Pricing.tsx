@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { useLocation, useSearch } from 'wouter';
+import { Link, useLocation, useSearch } from 'wouter';
 import { useQuery } from '@tanstack/react-query';
 import { Check, X, Shield, Zap, Bell, Eye, MessageSquare, ArrowRight } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -10,6 +10,7 @@ import { unwrapApiEnvelope } from '@/lib/apiEnvelope';
 import SEOHead from '@/components/SEOHead';
 import { buildAlertPricingSchema } from '@shared/pricingSchemas';
 import PageLayout from '@/components/PageLayout';
+import ArchitecturalHeroHeader from '@/components/layout/ArchitecturalHeroHeader';
 import PlanCardShell from '@/components/pricing/PlanCardShell';
 import PlanComparison from '@/components/pricing/PlanComparison';
 import { usePackagePrices } from '@/hooks/usePackagePrices';
@@ -234,11 +235,15 @@ export default function Pricing() {
     }
   };
 
-  const headerReveal = useScrollReveal();
+  const proMonthlyPlan = notificationPlans.find((p): p is NotificationPlan => p.packageType === 'notification_pro');
+  const annualShowcasePlans: Array<AnnualPlan | NotificationPlan> = [
+    ...annualPlans,
+    ...(proMonthlyPlan ? [{ ...proMonthlyPlan, popular: false }] : []),
+  ];
   const whyReveal = useScrollReveal();
 
   return (
-    <PageLayout>
+    <PageLayout darkNav>
       <SEOHead
         title="Protect Your Visa | Sponsor Licence Alerts from £29.99/year | CheckByAI"
         description="Never be blindsided by a sponsor licence revocation. Get next-morning WhatsApp and email alerts. Alert Pass £29.99/year or £4.99/month (3 employers), Alert Pass Pro £49.99/mo (5 companies, SMS + twice-daily alerts). Free weekly Friday summary also available."
@@ -252,51 +257,52 @@ export default function Pricing() {
         ]}
         structuredData={buildAlertPricingSchema([...annualPlans, ...notificationPlans])}
       />
-      
+
+      <ArchitecturalHeroHeader
+        plate="s5"
+        align="center"
+        headingRole={companyParam ? "type-h1" : "type-display"}
+        title={
+          companyParam ? (
+            <>
+              Start monitoring <span className="text-surface-inverse-accent">{companyParam}</span>
+            </>
+          ) : (
+            "Protect Your Visa"
+          )
+        }
+        lead={
+          companyParam ? (
+            <>
+              Choose a plan to get alerted when <strong className="text-surface-inverse-foreground">{companyParam}</strong>'s sponsor licence status changes.
+            </>
+          ) : (
+            "Get a next-morning or twice-daily alert when your sponsor's licence status changes. Independent monitoring of the public Home Office register — not affiliated with the Home Office/UKVI. Alerts are digests, not legal advice."
+          )
+        }
+      >
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <span className="inline-flex min-h-11 items-center rounded-lg border border-surface-inverse-accent bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground">
+            Sponsor Licence Alerts
+          </span>
+          <Link
+            href="/cos-pricing"
+            className="inline-flex min-h-11 items-center rounded-lg border border-surface-inverse-border bg-surface-inverse/80 px-4 py-2 text-xs font-semibold text-surface-inverse-muted transition-colors hover:text-surface-inverse-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-surface-inverse-accent"
+          >
+            CoS Document Credits
+          </Link>
+        </div>
+        {!isLoadingUser && isLoggedIn && (
+          <div className="mt-4 inline-flex items-center gap-2 rounded-xl border border-surface-inverse-border bg-surface-inverse/80 px-4 py-2 text-sm text-surface-inverse-foreground">
+            <Check className="w-4 h-4 text-success" />
+            <span>Logged in as <strong>{user?.email}</strong></span>
+          </div>
+        )}
+      </ArchitecturalHeroHeader>
+
       <div className="bg-background">
         <div className="container mx-auto px-4 py-12">
-          <motion.div
-            ref={headerReveal.ref}
-            initial={fadeUp.initial}
-            animate={headerReveal.inView ? fadeUp.animate : fadeUp.initial}
-            transition={spring}
-            className="text-center mb-12"
-          >
-            <span className="editorial-caption text-muted-foreground mb-4 inline-block">
-              Sponsor Licence Alerts
-            </span>
-            {companyParam ? (
-              <>
-                <h1 className="type-h1 text-foreground mb-4 break-words">
-                  Start monitoring{' '}
-                  <span className="text-primary">{companyParam}</span>
-                </h1>
-                <p className="type-lead text-muted-foreground max-w-2xl mx-auto">
-                  Choose a plan to get alerted when{' '}
-                  <strong className="text-foreground">{companyParam}</strong>'s
-                  sponsor licence status changes.
-                </p>
-              </>
-            ) : (
-              <>
-                <h1 className="type-display text-foreground mb-4">
-                  Protect Your Visa
-                </h1>
-                <p className="type-lead text-muted-foreground max-w-2xl mx-auto">
-                  Get a next-morning or twice-daily alert when your sponsor's licence status changes. Independent monitoring of the public Home Office register — not affiliated with the Home Office/UKVI. Alerts are digests, not legal advice.
-                </p>
-              </>
-            )}
-            
-            {!isLoadingUser && isLoggedIn && (
-              <div className="mt-6 inline-flex items-center gap-2 bg-muted text-foreground border border-border rounded-xl px-4 py-2">
-                <Check className="w-4 h-4" />
-                <span>Logged in as <strong>{user?.email}</strong></span>
-              </div>
-            )}
-          </motion.div>
-
-          <div className="max-w-3xl mx-auto mb-8">
+          <div className="max-w-4xl mx-auto mb-8">
             <div className="flex justify-center mb-8">
               <div role="group" aria-label="Billing period" className="inline-flex items-center gap-1 bg-muted rounded-lg p-1">
                 <button
@@ -308,7 +314,7 @@ export default function Pricing() {
                     cadence === 'annual' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
                   }`}
                 >
-                  Annual
+                  Annual (Best value)
                 </button>
                 <button
                   type="button"
@@ -326,22 +332,23 @@ export default function Pricing() {
 
             {/* No-JS HTML includes both cadences from the same plan cards. */}
             {(cadence === 'annual' || import.meta.env.SSR) && (
-              <div ref={planCardsRef} className="grid md:grid-cols-2 gap-6">
-                {annualPlans.map((plan, index) => (
+              <div ref={planCardsRef} data-annual-grid className="grid md:grid-cols-2 gap-6">
+                {annualShowcasePlans.map((plan, index) => (
                   <PlanCard
-                    key={plan.packageType}
+                    key={`annual-view-${plan.packageType}`}
                     plan={plan}
                     index={index}
                     isLoggedIn={isLoggedIn}
                     loading={loading}
-                    onSelect={handleSelectAnnual}
-                    available={!!getPriceId(plan.packageType)}
+                    onSelect={(p, skip) => (p.packageType === 'notification_pro' ? handleSelectNotification(p as NotificationPlan, skip) : handleSelectAnnual(p as AnnualPlan, skip))}
+                    highlighted={!!planParam && plan.packageType === `notification_${planParam}`}
+                    available={plan.packageType === 'notification_pro' || !!getPriceId(plan.packageType)}
                   />
                 ))}
               </div>
             )}
             {(cadence === 'monthly' || import.meta.env.SSR) && (
-              <div ref={planCardsRef} className="grid md:grid-cols-2 gap-6">
+              <div ref={planCardsRef} data-monthly-grid className="grid md:grid-cols-2 gap-6">
                 {notificationPlans.map((plan, index) => (
                   <PlanCard
                     key={plan.packageType}
@@ -384,7 +391,13 @@ export default function Pricing() {
           >
             <h2 className="type-h2 mb-6 text-center text-foreground">Compare the plans</h2>
             <div className="mb-12">
-              <PlanComparison plans={cadence === 'annual' ? ALERT_PLANS_ANNUAL : ALERT_PLANS_MONTHLY} />
+              <PlanComparison
+                plans={
+                  cadence === 'annual'
+                    ? [...ALERT_PLANS_ANNUAL, ...ALERT_PLANS_MONTHLY.filter((p) => p.packageType === 'notification_pro')]
+                    : ALERT_PLANS_MONTHLY
+                }
+              />
             </div>
 
             <div className="text-center bg-card theme-card p-6 rounded-xl">

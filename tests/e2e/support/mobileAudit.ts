@@ -205,9 +205,10 @@ export async function sizesOf(locator: Locator): Promise<{ label: string; width:
 export function luminanceBelowNav(page: Page): Promise<number> {
   return page.evaluate(() => {
     const nav = document.querySelector("nav");
-    if (!nav) return -1;
+    const navRect = nav ? nav.getBoundingClientRect() : null;
+    const isTopNav = Boolean(navRect && navRect.height > 0 && navRect.top >= 0 && navRect.bottom < window.innerHeight / 2);
     const x = document.documentElement.clientWidth / 2;
-    const y = nav.getBoundingClientRect().bottom + 8;
+    const y = isTopNav ? navRect!.bottom + 8 : 8;
     let el: Element | null = document.elementFromPoint(x, y);
     while (el) {
       const match = /rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/.exec(getComputedStyle(el).backgroundColor);

@@ -120,7 +120,7 @@ export default function WhatToDoFakeCoS() {
               <Shield className="w-4 h-4" />
               Recovery Guide
             </span>
-            <h1 className="editorial-heading text-5xl md:text-6xl text-foreground mb-4">
+            <h1 className="type-h1 text-foreground mb-4">
               What To Do If You've Bought a Fake Certificate of Sponsorship
             </h1>
             <p className="text-muted-foreground editorial-body text-xl max-w-2xl mx-auto">
@@ -131,7 +131,7 @@ export default function WhatToDoFakeCoS() {
           <div className="grid gap-6 mb-12">
             {steps.map((step, index) => (
               <AnimatedCard key={step.number} index={index}>
-                <div className="bg-white dark:bg-gray-900 rounded-xl border border-border shadow-sm p-6">
+                <div className="bg-white dark:bg-surface-inverse rounded-xl border border-border shadow-sm p-6">
                   <div className="flex items-start gap-4">
                     <div className="flex-shrink-0 w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center font-bold text-lg text-foreground">
                       {step.number}
@@ -208,11 +208,9 @@ export default function WhatToDoFakeCoS() {
                   <ArrowRight className="w-4 h-4" />
                 </motion.button>
               </Link>
-              <Link href="/check-fake-cos">
-                <Button variant="outline" className="rounded-full px-8 py-3">
+              <Button asChild variant="outline" className=" px-8 py-3"><Link href="/check-fake-cos">
                   Learn the warning signs
-                </Button>
-              </Link>
+                </Link></Button>
             </div>
           </motion.div>
 

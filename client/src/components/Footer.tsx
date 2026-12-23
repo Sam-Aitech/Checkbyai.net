@@ -15,7 +15,7 @@ export default function Footer() {
   return (
     <footer className="bg-surface-inverse text-surface-inverse-foreground">
       <div className="mx-auto max-w-7xl px-6 sm:px-8 lg:px-12">
-        <div className="grid grid-cols-1 gap-12 py-16 md:grid-cols-5">
+        <div className="grid grid-cols-1 gap-10 py-16 md:grid-cols-6">
           <div className="md:col-span-2">
             <BrandLogo variant="dark" size="lg" className="mb-6" />
             <p className="mb-8 max-w-md text-sm leading-relaxed text-surface-inverse-muted">
@@ -91,7 +91,7 @@ export default function Footer() {
               </p>
             </div>
             <div>
-              <h2 className="type-caption mb-3 uppercase text-surface-inverse-muted">Legal</h2>
+              <h2 className="type-caption mb-3 uppercase text-surface-inverse-muted">Regulatory notice</h2>
               <p className="text-xs leading-relaxed text-surface-inverse-muted">
                 This tool provides technical analysis only and is not legal or immigration advice. We process data under Article 6(1)(f) UK
                 GDPR (legitimate interests) for fraud prevention.

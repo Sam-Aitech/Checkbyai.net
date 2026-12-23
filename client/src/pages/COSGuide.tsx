@@ -106,7 +106,7 @@ export default function COSGuide() {
               <FileText className="w-4 h-4" />
               UK Immigration Guide
             </span>
-            <h1 className="editorial-heading text-5xl md:text-6xl text-foreground mb-4">
+            <h1 className="type-h1 text-foreground mb-4">
               Certificate of Sponsorship Guide
             </h1>
             <p className="text-muted-foreground editorial-body text-xl max-w-2xl mx-auto">
@@ -143,35 +143,35 @@ export default function COSGuide() {
                 <div className="p-6">
                   <ul className="space-y-3">
                     <li className="flex items-start gap-3">
-                      <CheckCircle className="w-5 h-5 text-emerald-500 mt-0.5 flex-shrink-0" />
+                      <CheckCircle className="w-5 h-5 text-success mt-0.5 flex-shrink-0" />
                       <div>
                         <span className="text-foreground font-semibold">CoS Reference Number</span>
                         <p className="text-muted-foreground text-sm">A unique alphanumeric code assigned by the Home Office</p>
                       </div>
                     </li>
                     <li className="flex items-start gap-3">
-                      <CheckCircle className="w-5 h-5 text-emerald-500 mt-0.5 flex-shrink-0" />
+                      <CheckCircle className="w-5 h-5 text-success mt-0.5 flex-shrink-0" />
                       <div>
                         <span className="text-foreground font-semibold">Sponsor Details</span>
                         <p className="text-muted-foreground text-sm">Company name, licence number, and contact information</p>
                       </div>
                     </li>
                     <li className="flex items-start gap-3">
-                      <CheckCircle className="w-5 h-5 text-emerald-500 mt-0.5 flex-shrink-0" />
+                      <CheckCircle className="w-5 h-5 text-success mt-0.5 flex-shrink-0" />
                       <div>
                         <span className="text-foreground font-semibold">Job Details</span>
                         <p className="text-muted-foreground text-sm">Job title, SOC code, salary, and working hours</p>
                       </div>
                     </li>
                     <li className="flex items-start gap-3">
-                      <CheckCircle className="w-5 h-5 text-emerald-500 mt-0.5 flex-shrink-0" />
+                      <CheckCircle className="w-5 h-5 text-success mt-0.5 flex-shrink-0" />
                       <div>
                         <span className="text-foreground font-semibold">Personal Information</span>
                         <p className="text-muted-foreground text-sm">Your name, date of birth, and nationality</p>
                       </div>
                     </li>
                     <li className="flex items-start gap-3">
-                      <CheckCircle className="w-5 h-5 text-emerald-500 mt-0.5 flex-shrink-0" />
+                      <CheckCircle className="w-5 h-5 text-success mt-0.5 flex-shrink-0" />
                       <div>
                         <span className="text-foreground font-semibold">Start Date</span>
                         <p className="text-muted-foreground text-sm">When your employment is expected to begin</p>

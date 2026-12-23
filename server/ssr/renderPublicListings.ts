@@ -1,5 +1,6 @@
 import { and, desc, eq, gte } from "drizzle-orm";
 import { sponsorCanonical, sponsorChanges } from "@shared/schema";
+import { describeSponsorChangeType, formatSponsorRegisterValue } from "@shared/sponsorChangeLabels";
 import { db } from "../db";
 import { escapeHtml } from "../utils/sponsorSeoHtml";
 import { PUBLIC_SPONSOR_STATUSES, publicSponsorPredicate, toSlug } from "../routes/sponsorPages";
@@ -37,7 +38,7 @@ export async function renderPublicListing(route: string, query: Record<string, u
       <p>A register listing is not proof that a job offer or CoS is genuine. Removed means no longer seen on the register, not a confirmed legal finding of revocation. Under review is a register status signal, not a Home Office decision.</p>
       <nav aria-label="Licence status"><a href="/sponsors">All statuses</a> <a href="/sponsors?status=ACTIVE">Active</a> <a href="/sponsors?status=NEWLY_GRANTED">Newly granted</a> <a href="/sponsors?status=REMOVED_REVOKED">Removed</a> <a href="/sponsors?status=GRACE_PERIOD">Under review</a></nav>
       ${rows.length ? `<table><thead><tr><th>Employer</th><th>Status</th><th>Town</th><th>Route</th></tr></thead><tbody>${rows.slice(0, PAGE_SIZE).map(row =>
-        `<tr><td>${detailLink(row.id, row.name)}</td><td>${escapeHtml(row.status)}</td><td>${escapeHtml(row.town ?? "")}</td><td>${escapeHtml(row.route ?? "")}</td></tr>`).join("")}</tbody></table>` : "<p>No sponsors found for this page.</p>"}
+        `<tr><td>${detailLink(row.id, row.name)}</td><td>${escapeHtml(formatSponsorRegisterValue(row.status) ?? row.status)}</td><td>${escapeHtml(row.town ?? "")}</td><td>${escapeHtml(row.route ?? "")}</td></tr>`).join("")}</tbody></table>` : "<p>No sponsors found for this page.</p>"}
       ${pagination(rows.length > PAGE_SIZE)}
     </section>`;
   }
@@ -55,6 +56,11 @@ export async function renderPublicListing(route: string, query: Record<string, u
     .limit(PAGE_SIZE + 1).offset((page - 1) * PAGE_SIZE);
   return `<section aria-label="Recent public register changes"><h2>Recent register changes</h2>
     <p>Changes reflect public register observations, not individual immigration advice. Check current GOV.UK guidance before acting.</p>
-    ${rows.length ? `<ul>${rows.slice(0, PAGE_SIZE).map(row => `<li>${row.id ? detailLink(row.id, row.name) : escapeHtml(row.name)} — ${escapeHtml(row.type)} (${escapeHtml(String(row.date))})${row.previous ? `; previously ${escapeHtml(row.previous)}` : ""}${row.current ? `; now ${escapeHtml(row.current)}` : ""}</li>`).join("")}</ul>` : "<p>No register changes found for this page.</p>"}
+    ${rows.length ? `<ul>${rows.slice(0, PAGE_SIZE).map(row => {
+      const descInfo = describeSponsorChangeType(row.type, row.previous, row.current);
+      const prevLabel = formatSponsorRegisterValue(row.previous);
+      const currLabel = formatSponsorRegisterValue(row.current);
+      return `<li>${row.id ? detailLink(row.id, row.name) : escapeHtml(row.name)} — ${escapeHtml(descInfo.label)} (${escapeHtml(String(row.date))})${prevLabel ? `; previously ${escapeHtml(prevLabel)}` : ""}${currLabel ? `; now ${escapeHtml(currLabel)}` : ""}</li>`;
+    }).join("")}</ul>` : "<p>No register changes found for this page.</p>"}
     ${pagination(rows.length > PAGE_SIZE)}</section>`;
 }

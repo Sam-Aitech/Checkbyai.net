@@ -27,7 +27,7 @@ export default function NotFound() {
         >
           <div className="flex mb-4 gap-3 items-center">
             <AlertCircle className="h-6 w-6 text-destructive flex-shrink-0" />
-            <h1 className="text-2xl editorial-subheading text-foreground">404 Page Not Found</h1>
+            <h1 className="type-h1 text-foreground">404 Page Not Found</h1>
           </div>
 
           <p className="mt-4 text-sm text-muted-foreground editorial-body mb-6">
@@ -36,7 +36,7 @@ export default function NotFound() {
 
           <Link href="/">
             <motion.div whileTap={{ scale: 0.97 }}>
-              <Button className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-full w-full">
+              <Button className="bg-primary text-primary-foreground hover:bg-primary/90 w-full">
                 <Home className="w-4 h-4 mr-2" />
                 Back to Home
               </Button>

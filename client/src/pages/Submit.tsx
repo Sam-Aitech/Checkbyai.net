@@ -286,8 +286,8 @@ export default function Submit() {
         <div className="flex items-center justify-center bg-background p-4">
           <div className="max-w-lg text-center theme-card overflow-hidden">
             <div className="p-6 border-b border-border">
-              <CheckCircle className="w-10 h-10 text-emerald-500 mx-auto mb-4" />
-              <h3 className="editorial-subheading text-emerald-700 dark:text-emerald-400 text-2xl">
+              <CheckCircle className="w-10 h-10 text-success mx-auto mb-4" />
+              <h3 className="editorial-subheading text-success dark:text-success text-2xl">
                 Submission Complete!
               </h3>
               <p className="text-muted-foreground mt-1 text-lg editorial-body">
@@ -664,7 +664,7 @@ export default function Submit() {
                 <Button
                   type="submit"
                   size="lg"
-                  className="w-full py-6 text-lg bg-primary text-primary-foreground hover:bg-primary/90 rounded-full"
+                  className="w-full py-6 text-lg bg-primary text-primary-foreground hover:bg-primary/90"
                   disabled={submitMutation.isPending}
                   data-testid="button-submit"
                 >

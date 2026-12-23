@@ -18,17 +18,15 @@ test.describe("pricing", () => {
   const rowText = async (page: Page, label: string) =>
     (await comparisonTable(page).getByRole("row", { name: new RegExp(label) }).innerText()).replace(/\s+/g, " ");
 
-  test("annual view compares only the Yearly pass, with facts that match the card", async ({ page }) => {
+  test("annual view compares Yearly and Pro, with facts that match the cards", async ({ page }) => {
     const table = comparisonTable(page);
     await expect(table.getByRole("columnheader", { name: "Alert Pass (Yearly)" })).toBeAttached();
-    // The retired annual plans and the monthly plans must not appear in the annual comparison.
-    await expect(table.getByRole("columnheader", { name: /Monthly/ })).toHaveCount(0);
-    await expect(table.getByRole("columnheader", { name: /Pro/ })).toHaveCount(0);
+    await expect(table.getByRole("columnheader", { name: "Alert Pass Pro (Monthly)" })).toBeAttached();
+    // Retired annual plans must not appear in the comparison.
     await expect(table.getByRole("columnheader", { name: /Annual/ })).toHaveCount(0);
 
     const companies = await rowText(page, "Companies you can watch");
-    expect(companies).toMatch(/\b3\b/);
-    expect(companies).not.toMatch(/\b5\b/);
+    expect(companies).toMatch(/3.*5/);
     expect(await rowText(page, "Digest schedule")).toContain("Next-morning email and WhatsApp alert after the nightly register check");
     expect(await rowText(page, "Billing")).toContain("Renews yearly, cancel in Account");
   });
@@ -64,9 +62,10 @@ test.describe("pricing", () => {
     expect(await lowContrastText(page, "main")).toEqual([]);
   });
 
-  test("annual plan card keeps its checkout hook", async ({ page }) => {
-    await expect(page.getByTestId("pricing-plan-cta")).toHaveCount(1);
+  test("annual plan cards keep their checkout hooks", async ({ page }) => {
+    await expect(page.getByTestId("pricing-plan-cta")).toHaveCount(2);
     await expect(page.getByRole("button", { name: "Get Alert Pass (Yearly)", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Get Alert Pass Pro (Monthly)", exact: true })).toBeVisible();
   });
 
   test("monthly plan cards keep their checkout hooks", async ({ page }) => {

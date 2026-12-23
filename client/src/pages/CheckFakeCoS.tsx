@@ -93,7 +93,7 @@ export default function CheckFakeCoS() {
               <AlertTriangle className="w-4 h-4" />
               Fraud Prevention Guide
             </span>
-            <h1 className="editorial-heading text-5xl md:text-6xl text-foreground mb-4">
+            <h1 className="type-h1 text-foreground mb-4">
               5 Signs Your Certificate of Sponsorship Might Be Fake
             </h1>
             <p className="text-muted-foreground editorial-body text-xl max-w-2xl mx-auto">
@@ -102,7 +102,7 @@ export default function CheckFakeCoS() {
           </motion.div>
 
           <ScrollSection className="mb-10">
-            <div className="bg-white dark:bg-gray-900 rounded-xl border border-border shadow-sm p-6">
+            <div className="bg-white dark:bg-surface-inverse rounded-xl border border-border shadow-sm p-6">
               <p className="text-muted-foreground editorial-body leading-relaxed">
                 Fake Certificate of Sponsorship documents are a growing problem in UK immigration. Fraudsters target applicants who are unfamiliar with the visa process, selling fabricated or tampered CoS documents that can lead to automatic visa refusal and a potential ban from future applications. Whether you received your CoS through an agent, a recruiter, or directly from an employer, it is essential to verify its authenticity before submitting your Skilled Worker visa application. Below are the five most common warning signs that your CoS may not be genuine.
               </p>
@@ -112,7 +112,7 @@ export default function CheckFakeCoS() {
           <div className="grid gap-6 mb-12">
             {signs.map((sign, index) => (
               <ScrollSection key={sign.number} delay={index * 0.08}>
-                <div className="bg-white dark:bg-gray-900 rounded-xl border border-border shadow-sm p-6">
+                <div className="bg-white dark:bg-surface-inverse rounded-xl border border-border shadow-sm p-6">
                   <div className="flex items-start gap-4">
                     <div className="flex-shrink-0 w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center font-bold text-foreground">
                       {sign.number}
@@ -143,18 +143,14 @@ export default function CheckFakeCoS() {
                 🔒 PDF only · Deleted immediately · UK GDPR — <a href="/data-security.html" className="underline font-medium">Data Security</a>
               </p>
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-                <Link href="/cos-pricing">
-                  <Button size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-full h-auto min-h-12 py-3 whitespace-normal text-center">
+                <Button asChild size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90 h-auto min-h-12 py-3 whitespace-normal text-center"><Link href="/cos-pricing">
                     <CheckCircle className="w-5 h-5 mr-2" aria-hidden="true" />
                     Verify a CoS Document — View Plans
-                  </Button>
-                </Link>
-                <Link href="/sponsors">
-                  <Button size="lg" variant="outline" className="border-primary/30 text-primary hover:bg-primary/10 rounded-full h-auto min-h-12 py-3 whitespace-normal text-center">
+                  </Link></Button>
+                <Button asChild size="lg" variant="outline" className="border-primary/30 text-primary hover:bg-primary/10 h-auto min-h-12 py-3 whitespace-normal text-center"><Link href="/sponsors">
                     Check Licence Listing (Free, No Login)
                     <ArrowRight className="w-4 h-4 ml-2" aria-hidden="true" />
-                  </Button>
-                </Link>
+                  </Link></Button>
               </div>
               <p className="text-xs text-muted-foreground mt-3">Document verification needs credits/login and is currently in closed beta (approval usually within 24h). Licence-listing checks are instant with no login — they do not verify the document itself.</p>
             </div>

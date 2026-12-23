@@ -32,7 +32,7 @@ for (const { name, viewport } of VIEWPORTS) {
     });
 
     test("hero and footer text is readable on its solid background", async ({ page }) => {
-      await expect(page.getByText("Checked today")).toBeVisible();
+      await expect(page.locator("#hero-sponsor-search")).toBeVisible();
       expect(await lowContrastText(page, "main section:first-of-type, footer")).toEqual([]);
     });
 

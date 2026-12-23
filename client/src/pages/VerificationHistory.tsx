@@ -163,11 +163,11 @@ function CreditsSummary({ credits }: { credits: Credits | null | undefined }) {
           )}
         </div>
         {canCheck ? (
-          <Button asChild size="lg" className="rounded-full sm:min-w-[200px]">
+          <Button asChild size="lg" className=" sm:min-w-[200px]">
             <Link href="/dashboard">Check a document</Link>
           </Button>
         ) : (
-          <Button asChild size="lg" className="rounded-full sm:min-w-[200px]">
+          <Button asChild size="lg" className=" sm:min-w-[200px]">
             <Link href="/cos-pricing">Get more checks</Link>
           </Button>
         )}
@@ -237,9 +237,9 @@ export default function VerificationHistory() {
         <div className="flex items-center justify-center bg-background px-4 py-16">
           <div className="max-w-md rounded-2xl border border-border bg-card p-8 text-center">
             <LogIn className="mx-auto mb-4 h-10 w-10 text-muted-foreground" aria-hidden="true" />
-            <h1 className="mb-2 text-xl font-semibold text-foreground">Sign in to see your checks</h1>
+            <h1 className="type-h1 mb-2 text-foreground">Sign in to see your checks</h1>
             <p className="mb-6 text-muted-foreground">Your results are saved in your account. Sign in with your email to see them.</p>
-            <Button asChild className="rounded-full">
+            <Button asChild className="">
               <Link href="/login?redirect=/history">
                 <LogIn className="mr-2 h-4 w-4" aria-hidden="true" />
                 Sign in
@@ -257,7 +257,7 @@ export default function VerificationHistory() {
       <div className="bg-background">
         <div className="mx-auto max-w-3xl space-y-6 px-4 py-10 sm:py-12">
           <header>
-            <h1 className="text-3xl font-semibold text-foreground sm:text-4xl">My checks</h1>
+            <h1 className="type-h1 text-foreground ">My checks</h1>
             <p className="mt-2 text-muted-foreground">
               Every document you check is saved here. Sign in any time to see how it is going and read the result.
             </p>
@@ -289,7 +289,7 @@ export default function VerificationHistory() {
               <p className="mx-auto mb-6 max-w-md text-muted-foreground">
                 When you check a Certificate of Sponsorship, the progress and result appear here.
               </p>
-              <Button asChild className="rounded-full">
+              <Button asChild className="">
                 <Link href="/dashboard">Check a document</Link>
               </Button>
             </div>

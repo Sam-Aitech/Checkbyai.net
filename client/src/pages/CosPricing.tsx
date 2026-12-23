@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useLocation, useSearch } from 'wouter';
+import { Link, useLocation, useSearch } from 'wouter';
 import { useQuery } from '@tanstack/react-query';
 import { Check, X, Shield, Zap, Clock, LogIn, CreditCard, Infinity, UserCheck, Bell, ArrowRight, FileCheck, Building2, Mail } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -10,6 +10,7 @@ import { unwrapApiEnvelope } from '@/lib/apiEnvelope';
 import SEOHead from '@/components/SEOHead';
 import { buildCosPricingSchema } from '@shared/pricingSchemas';
 import PageLayout from '@/components/PageLayout';
+import ArchitecturalHeroHeader from '@/components/layout/ArchitecturalHeroHeader';
 import PlanCardShell from '@/components/pricing/PlanCardShell';
 import { usePackagePrices } from '@/hooks/usePackagePrices';
 import { buildLoginUrl, cosPricingReturnPath, parsePlanParam } from '@/lib/loginRedirect';
@@ -284,11 +285,10 @@ export default function CosPricing() {
     }
   };
 
-  const headerReveal = useScrollReveal();
   const whyReveal = useScrollReveal();
 
   return (
-    <PageLayout>
+    <PageLayout darkNav>
       <SEOHead
         title="CoS Fraud-Risk Check | Technical Document Analysis | CheckByAI"
         description="Worried your Certificate of Sponsorship might be fake? Get technical risk analysis of your document — hidden metadata, formatting and reference-pattern signals. Not a genuineness verdict; only the Home Office decides."
@@ -302,65 +302,80 @@ export default function CosPricing() {
         ]}
         structuredData={buildCosPricingSchema(plans)}
       />
-      
+
+      <ArchitecturalHeroHeader
+        plate="s4"
+        align="center"
+        headingRole="type-display"
+        title="CoS Verification Plans"
+        lead="Starter and Pro credits expire 24 hours after payment. Monthly-plan credits reset at 00:00 UTC and do not roll over. CoS Daily Credits auto-renews monthly. Independent document checks — not affiliated with the Home Office/UKVI, not legal advice."
+      >
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <Link
+            href="/pricing"
+            className="inline-flex min-h-11 items-center rounded-lg border border-surface-inverse-border bg-surface-inverse/80 px-4 py-2 text-xs font-semibold text-surface-inverse-muted transition-colors hover:text-surface-inverse-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-surface-inverse-accent"
+          >
+            Sponsor Licence Alerts
+          </Link>
+          <span className="inline-flex min-h-11 items-center rounded-lg border border-surface-inverse-accent bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground">
+            CoS Document Credits
+          </span>
+        </div>
+
+        {!isLoadingUser && !isLoggedIn && (
+          <div className="mt-5 flex justify-center">
+            <div className="inline-flex flex-wrap items-center justify-center gap-2 rounded-lg border border-surface-inverse-border bg-surface-inverse/90 px-5 py-2.5 text-sm text-surface-inverse-foreground">
+              <LogIn className="w-4 h-4 text-surface-inverse-accent" aria-hidden="true" />
+              <span>
+                Please{" "}
+                <button
+                  type="button"
+                  onClick={() => setLocation(buildLoginUrl(cosPricingReturnPath()))}
+                  className="font-semibold text-surface-inverse-accent underline underline-offset-4 hover:text-surface-inverse-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-surface-inverse-accent"
+                >
+                  log in
+                </button>{" "}
+                or create an account to purchase verification credits
+              </span>
+            </div>
+          </div>
+        )}
+
+        {!isLoadingUser && isLoggedIn && (
+          <div className="mt-5 flex flex-wrap justify-center gap-3">
+            <div className="inline-flex items-center gap-2 rounded-xl border border-surface-inverse-border bg-surface-inverse/85 px-4 py-2 text-sm text-surface-inverse-foreground">
+              <Check className="w-4 h-4 text-success" />
+              <span>Logged in as <strong>{user?.email}</strong></span>
+            </div>
+            {creditsData && (
+              <div className="inline-flex items-center gap-2 rounded-xl border border-surface-inverse-border bg-surface-inverse/85 px-4 py-2 text-sm text-surface-inverse-foreground">
+                <CreditCard className="w-4 h-4 text-surface-inverse-accent" />
+                <span>
+                  {creditsData.isUnlimited ? (
+                    <><Infinity className="w-4 h-4 inline" /> Unlimited verifications</>
+                  ) : (
+                    <><strong>{creditsData.credits}</strong> credits remaining</>
+                  )}
+                </span>
+              </div>
+            )}
+            {creditsData?.cosDailyPlanValidThrough && (
+              <div className="inline-flex items-center gap-2 rounded-xl border border-surface-inverse-border bg-surface-inverse/85 px-4 py-2 text-sm text-surface-inverse-foreground">
+                <Clock className="w-4 h-4 text-surface-inverse-accent" />
+                <span>
+                  <strong>{creditsData.cosDailyCreditsRemaining ?? 0}/10</strong> daily credits left; plan valid through{' '}
+                  {new Date(creditsData.cosDailyPlanValidThrough).toLocaleString('en-GB', {
+                    timeZone: 'UTC', dateStyle: 'medium', timeStyle: 'short',
+                  })} UTC
+                </span>
+              </div>
+            )}
+          </div>
+        )}
+      </ArchitecturalHeroHeader>
+
       <div className="bg-background">
         <div className="container mx-auto px-4 py-12">
-          <motion.div
-            ref={headerReveal.ref}
-            initial={fadeUp.initial}
-            animate={headerReveal.inView ? fadeUp.animate : fadeUp.initial}
-            transition={spring}
-            className="text-center mb-12"
-          >
-            <span className="editorial-caption text-muted-foreground mb-4 inline-block">
-              Verification Credits
-            </span>
-            <h1 className="type-display text-foreground mb-4">
-              CoS Verification Plans
-            </h1>
-            <p className="text-xl text-muted-foreground max-w-2xl mx-auto editorial-body">
-              Starter and Pro credits expire 24 hours after payment. Monthly-plan credits reset at 00:00 UTC and do not roll over. CoS Daily Credits auto-renews monthly. Independent document checks — not affiliated with the Home Office/UKVI, not legal advice.
-            </p>
-            
-            {!isLoadingUser && !isLoggedIn && (
-              <div className="mt-6 inline-flex items-center gap-2 bg-muted text-foreground border border-border rounded-xl px-4 py-2">
-                <LogIn className="w-4 h-4" />
-                <span>Please <button onClick={() => setLocation(buildLoginUrl(cosPricingReturnPath()))} className="underline font-semibold hover:no-underline">log in</button> to purchase credits</span>
-              </div>
-            )}
-            
-            {!isLoadingUser && isLoggedIn && (
-              <div className="mt-6 flex flex-wrap justify-center gap-4">
-                <div className="inline-flex items-center gap-2 bg-muted text-foreground border border-border rounded-xl px-4 py-2">
-                  <Check className="w-4 h-4" />
-                  <span>Logged in as <strong>{user?.email}</strong></span>
-                </div>
-                {creditsData && (
-                  <div className="inline-flex items-center gap-2 bg-muted text-foreground border border-border rounded-xl px-4 py-2">
-                    <CreditCard className="w-4 h-4" />
-                    <span>
-                      {creditsData.isUnlimited ? (
-                        <><Infinity className="w-4 h-4 inline" /> Unlimited verifications</>
-                      ) : (
-                        <><strong>{creditsData.credits}</strong> credits remaining</>
-                      )}
-                    </span>
-                  </div>
-                )}
-                {creditsData?.cosDailyPlanValidThrough && (
-                  <div className="inline-flex items-center gap-2 bg-muted text-foreground border border-border rounded-xl px-4 py-2">
-                    <Clock className="w-4 h-4" />
-                    <span>
-                      <strong>{creditsData.cosDailyCreditsRemaining ?? 0}/10</strong> daily credits left; plan valid through{' '}
-                      {new Date(creditsData.cosDailyPlanValidThrough).toLocaleString('en-GB', {
-                        timeZone: 'UTC', dateStyle: 'medium', timeStyle: 'short',
-                      })} UTC
-                    </span>
-                  </div>
-                )}
-              </div>
-            )}
-          </motion.div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-7xl mx-auto mb-16">
             {plans.map((plan, index) => (

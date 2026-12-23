@@ -44,7 +44,14 @@ const IN_SCOPE = [
   "client/src/pages/CosPricing.tsx",
   "client/src/components/InlineEmailCheckout.tsx",
   "client/src/pages/login.tsx",
+  "client/src/pages/SponsorChanges.tsx",
   "client/src/components/GoogleLoginButton.tsx",
+  "client/src/components/layout/ArchitecturalHeroHeader.tsx",
+  "client/src/pages/Technology.tsx",
+  "client/src/pages/About.tsx",
+  "client/src/pages/ApiDocs.tsx",
+  "client/src/pages/SponsorDirectory.tsx",
+  "client/src/pages/SponsorDetail.tsx",
   ...fs.readdirSync(path.resolve("client/src/components/home")).map((f) => `client/src/components/home/${f}`),
 ];
 

@@ -41,7 +41,7 @@ function RedFlagCard({ icon, title, description, severity, index }: RedFlagCardP
               <span className={`editorial-caption px-2 py-0.5 rounded-full ${
                 severity === "critical"
                   ? "bg-destructive/10 text-destructive"
-                  : "bg-amber-500/10 text-amber-600 dark:text-amber-400"
+                  : "bg-warning/10 text-warning dark:text-warning"
               }`}>
                 {severity === "critical" ? "HIGH RISK" : "WARNING"}
               </span>
@@ -86,7 +86,7 @@ export default function AIGuide() {
               <Brain className="w-4 h-4" />
               AI-Powered Protection
             </span>
-            <h1 className="editorial-heading text-5xl md:text-6xl text-foreground mb-4">
+            <h1 className="type-h1 text-foreground mb-4">
               Protect Yourself from CoS Fraud
             </h1>
             <p className="text-muted-foreground editorial-body text-xl max-w-2xl mx-auto">
@@ -219,19 +219,19 @@ export default function AIGuide() {
                   </p>
                   <ul className="space-y-2">
                     <li className="flex items-start gap-2">
-                      <CheckCircle className="w-5 h-5 text-emerald-500 mt-0.5 flex-shrink-0" />
+                      <CheckCircle className="w-5 h-5 text-success mt-0.5 flex-shrink-0" />
                       <span className="text-foreground">Compares against verified genuine document patterns</span>
                     </li>
                     <li className="flex items-start gap-2">
-                      <CheckCircle className="w-5 h-5 text-emerald-500 mt-0.5 flex-shrink-0" />
+                      <CheckCircle className="w-5 h-5 text-success mt-0.5 flex-shrink-0" />
                       <span className="text-foreground">Identifies inconsistencies that indicate tampering</span>
                     </li>
                     <li className="flex items-start gap-2">
-                      <CheckCircle className="w-5 h-5 text-emerald-500 mt-0.5 flex-shrink-0" />
+                      <CheckCircle className="w-5 h-5 text-success mt-0.5 flex-shrink-0" />
                       <span className="text-foreground">Analyses document structure and formatting</span>
                     </li>
                     <li className="flex items-start gap-2">
-                      <CheckCircle className="w-5 h-5 text-emerald-500 mt-0.5 flex-shrink-0" />
+                      <CheckCircle className="w-5 h-5 text-success mt-0.5 flex-shrink-0" />
                       <span className="text-foreground">Cross-references with known fraud indicators</span>
                     </li>
                   </ul>

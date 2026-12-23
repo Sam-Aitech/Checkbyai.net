@@ -54,9 +54,7 @@ export default function FreeWatchConfirm() {
               <div className="border rounded-xl p-5" data-testid="upgrade-offer">
                 <p className="mb-4">Your Friday summary is active. Free summaries can be up to 7 days behind. Get next-morning email and WhatsApp alerts for £29.99/year.</p>
                 <div className="flex gap-3 flex-wrap">
-                  <Link href={`/alert-pass/checkout?from=confirmation_screen&billing=yearly&company=${encodeURIComponent(company)}`}>
-                    <Button data-testid="upgrade-offer-cta">Get Alert Pass – £29.99/year</Button>
-                  </Link>
+                  <Button asChild data-testid="upgrade-offer-cta"><Link href={`/alert-pass/checkout?from=confirmation_screen&billing=yearly&company=${encodeURIComponent(company)}`}>Get Alert Pass – £29.99/year</Link></Button>
                   <Button variant="ghost" onClick={() => setDismissed(true)} data-testid="upgrade-offer-dismiss">No thanks</Button>
                 </div>
               </div>

@@ -22,6 +22,8 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import PageLayout from "@/components/PageLayout";
+import ArchitecturalHeroHeader from "@/components/layout/ArchitecturalHeroHeader";
+import CosForensicScanner3D from "@/components/three/CosForensicScanner3D";
 import SEOHead from "@/components/SEOHead";
 
 const pipelineStages = [
@@ -74,7 +76,7 @@ export default function Technology() {
   const [statsRef, statsInView] = useInView({ triggerOnce: true, threshold: 0.15 });
 
   return (
-    <PageLayout>
+    <PageLayout darkNav>
       <SEOHead
         title="Verification Technology | AI Document Forensics | CheckByAI"
         description="Discover how CheckByAI uses forensic analysis, machine learning, and multi-layer checks to surface technical risk signals in Certificate of Sponsorship documents. Not a genuineness verdict; only the Home Office decides."
@@ -119,19 +121,19 @@ export default function Technology() {
           ]
         }}
       />
+
+      <ArchitecturalHeroHeader
+        plate="s4"
+        align="center"
+        headingRole="type-display"
+        title="Our Verification Technology"
+        lead="Built by immigration and security engineers, our multi-layer verification platform provides technical risk analysis designed for professionals across the UK. Results are risk signals for human review — not visa decisions."
+      />
+
       <div className="bg-background">
         <div className="max-w-4xl mx-auto px-4 py-12">
-          <div className="text-center mb-12">
-            <span className="inline-flex items-center px-4 py-2 editorial-caption bg-primary/10 rounded-full text-foreground mb-4">
-              <Shield className="w-4 h-4 mr-2" />
-              Enterprise-Grade Document Forensics
-            </span>
-            <h1 className="editorial-heading text-5xl md:text-6xl text-foreground mb-4">
-              Our Verification Technology
-            </h1>
-            <p className="text-xl text-muted-foreground editorial-body max-w-2xl mx-auto">
-              Built by immigration and security experts, our multi-layer verification platform provides technical risk analysis designed for professionals across the UK. Results are risk signals for human review — not visa decisions.
-            </p>
+          <div className="mb-10">
+            <CosForensicScanner3D active />
           </div>
 
           <div className="grid gap-8 mb-12">
@@ -357,12 +359,12 @@ export default function Technology() {
                     </div>
                   </div>
                   <div className="text-center">
-                    <Link href="/api-docs">
-                      <Button variant="outline" className="border-primary/30 text-primary hover:bg-primary/10 rounded-full">
+                    <Button asChild variant="outline">
+                      <Link href="/api-docs">
                         View API Documentation (Pilot)
                         <ArrowRight className="w-4 h-4 ml-2" />
-                      </Button>
-                    </Link>
+                      </Link>
+                    </Button>
                   </div>
                 </div>
               </div>
@@ -403,12 +405,12 @@ export default function Technology() {
           </div>
 
           <div className="text-center">
-            <Link href="/cos-pricing">
-              <Button size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-full">
+            <Button asChild size="lg">
+              <Link href="/cos-pricing">
                 <Shield className="w-5 h-5 mr-2" />
                 View CoS Verification Plans
-              </Button>
-            </Link>
+              </Link>
+            </Button>
             <p className="text-xs text-muted-foreground mt-3">Credit packs from £4.99. Direct verification needs login and closed-beta approval.</p>
           </div>
         </div>

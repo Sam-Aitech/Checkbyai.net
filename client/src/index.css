@@ -708,3 +708,173 @@
   }
 }
 
+/* ─── Nano Banana 4K Multi-Plane 2.5D Parallax Cinema Stage ─────────────────── */
+.nb-scroll-track {
+  position: relative;
+  width: 100%;
+  background: var(--surface-inverse);
+}
+
+.nb-viewport-stage {
+  position: relative;
+  width: 100%;
+  overflow-x: clip;
+  background: var(--surface-inverse);
+}
+
+.nb-stage-16x9 {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(108vw, calc(108dvh * 16 / 9));
+  height: max(108dvh, calc(108vw * 9 / 16));
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.nb-layer-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  pointer-events: none;
+}
+
+.cover-title {
+  position: absolute;
+  right: 23.5%;
+  bottom: 10%;
+  font-size: clamp(2.8rem, min(5.8vw, 11dvh), 6.2rem);
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+  color: var(--surface-inverse-foreground);
+  user-select: none;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.nb-hero-h1 {
+  font-size: clamp(1.85rem, min(3vw, 4.9dvh), 3.1rem);
+  line-height: 1.07;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.nb-chapter-h2 {
+  font-size: clamp(1.45rem, min(2.35vw, 4.1dvh), 2.35rem);
+  line-height: 1.13;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.nb-dialog {
+  margin: auto;
+  width: min(92vw, 46rem);
+  max-height: 86dvh;
+  border-radius: var(--radius-panel);
+  border: 1px solid var(--surface-inverse-border);
+  background: var(--surface-inverse);
+  color: var(--surface-inverse-foreground);
+  padding: 0;
+  box-shadow: var(--shadow-lg);
+}
+
+.nb-dialog::backdrop {
+  background: rgba(10, 11, 28, 0.76);
+  backdrop-filter: blur(8px);
+}
+
+@media (min-width: 768px) {
+  .nb-scroll-track {
+    height: 580dvh;
+  }
+
+  .nb-viewport-stage {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .nb-chapter {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  .nb-copy-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 15;
+  }
+
+  .nb-wipe-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 25;
+    pointer-events: none;
+    overflow: hidden;
+  }
+}
+
+@media (max-width: 767px) {
+  .nb-scroll-track {
+    height: auto;
+    overflow-x: clip;
+  }
+
+  .nb-viewport-stage {
+    position: relative;
+    overflow-x: clip;
+  }
+
+  .nb-chapter {
+    position: relative !important;
+    visibility: visible !important;
+    clip-path: none !important;
+    min-height: 100svh;
+    overflow: hidden;
+    padding: 4.75rem 1.25rem 3.5rem;
+    display: flex;
+    align-items: center;
+  }
+
+  .nb-chapter .nb-stage-16x9 {
+    width: max(100%, calc(100svh * 16 / 9));
+    height: 100%;
+  }
+
+  .nb-chapter .nb-layer-img {
+    visibility: visible !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+
+  .nb-chapter .nb-layer-near-mobile-hide {
+    display: none !important;
+  }
+
+  .cover-title {
+    display: none !important;
+  }
+
+  .nb-copy-layer {
+    position: relative;
+    z-index: 15;
+    width: 100%;
+    opacity: 1 !important;
+    transform: none !important;
+    pointer-events: auto !important;
+  }
+
+  .nb-wipe-layer {
+    display: none !important;
+  }
+}
+
+

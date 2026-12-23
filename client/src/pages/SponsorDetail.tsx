@@ -157,7 +157,7 @@ export default function SponsorDetail() {
       <PageLayout>
         <div className="max-w-2xl mx-auto px-4 py-20 text-center">
           <p className="text-muted-foreground mb-4">Invalid sponsor link.</p>
-          <Link href="/sponsors"><Button variant="outline">Browse All Sponsors</Button></Link>
+          <Button asChild variant="outline"><Link href="/sponsors">Browse All Sponsors</Link></Button>
         </div>
       </PageLayout>
     );
@@ -174,11 +174,11 @@ export default function SponsorDetail() {
         />
         <div className="max-w-2xl mx-auto px-4 py-20 text-center">
           <XCircle className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-          <h1 className="text-2xl font-bold text-foreground mb-2">Sponsor Not Found</h1>
+          <h1 className="type-h1 text-foreground mb-2">Sponsor Not Found</h1>
           <p className="text-muted-foreground mb-6">This sponsor could not be found in the register. They may have been removed or the link may be outdated.</p>
           <div className="flex gap-3 justify-center">
-            <Link href="/sponsors"><Button variant="outline">Browse Register</Button></Link>
-            <Link href="/"><Button>Search Again</Button></Link>
+            <Button asChild variant="outline"><Link href="/sponsors">Browse Register</Link></Button>
+            <Button asChild><Link href="/">Search Again</Link></Button>
           </div>
         </div>
       </PageLayout>
@@ -251,7 +251,7 @@ export default function SponsorDetail() {
                 <Building2 className="w-6 h-6 text-primary" />
               </div>
               <div>
-                <h1 className="text-xl font-bold text-foreground leading-tight">{data.currentName}</h1>
+                <h1 className="type-h1 text-foreground leading-tight">{data.currentName}</h1>
                 {data.historicalNames && data.historicalNames.length > 0 && (
                   <p className="text-xs text-muted-foreground mt-0.5">
                     formerly: {data.historicalNames.slice(-2).join(", ")}
@@ -267,11 +267,9 @@ export default function SponsorDetail() {
               {isBRated && (
                 <Badge className={`${sponsorToneBadgeClasses[SPONSOR_B_RATED_PRESENTATION.tone]} text-xs font-bold px-2.5 py-1 rounded-full`}>B-Rated</Badge>
               )}
-              <Link href={`/alert-pass/checkout?from=sponsor_page&billing=yearly&company=${encodeURIComponent(data.currentName)}`}>
-                <Button size="sm" className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-full px-3 h-7 text-xs gap-1" data-testid="button-set-alert-header">
+              <Button asChild size="sm" className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-3 h-7 text-xs gap-1" data-testid="button-set-alert-header"><Link href={`/alert-pass/checkout?from=sponsor_page&billing=yearly&company=${encodeURIComponent(data.currentName)}`}>
                   <Bell className="w-3 h-3" />Set Alert
-                </Button>
-              </Link>
+                </Link></Button>
             </div>
           </div>
 
@@ -400,11 +398,9 @@ export default function SponsorDetail() {
                   </p>
                   <p className="text-xs text-muted-foreground mt-0.5">90-day history, upgrades, downgrades, route changes — subscribe to unlock.</p>
                 </div>
-                <Link href="/pricing">
-                  <Button size="sm" variant="outline" className="shrink-0 text-xs rounded-full">
+                <Button asChild size="sm" variant="outline" className="shrink-0 text-xs"><Link href="/pricing">
                     Unlock <ChevronRight className="w-3 h-3 ml-0.5" />
-                  </Button>
-                </Link>
+                  </Link></Button>
               </div>
             )}
           </div>
@@ -475,10 +471,10 @@ export default function SponsorDetail() {
 
         {/* ── CTA: revoked company ─────────────────────────────────────── */}
         {isRevoked ? (
-          <div className="rounded-xl overflow-hidden border border-red-900/60 bg-slate-900 text-white">
+          <div className="rounded-xl overflow-hidden border border-destructive/60 bg-surface-inverse text-white">
             {/* Urgent header strip */}
-            <div className="bg-red-700 px-6 py-3 flex items-center gap-2.5">
-              <Activity className="w-4 h-4 text-red-200 animate-pulse shrink-0" />
+            <div className="bg-destructive px-6 py-3 flex items-center gap-2.5">
+              <Activity className="w-4 h-4 text-destructive animate-pulse shrink-0" />
               <p className="text-sm font-bold text-white">
                 {data.currentName}&apos;s licence was revoked
                 {data.removedAt ? ` on ${formatDate(data.removedAt)}` : ""}.
@@ -516,7 +512,7 @@ export default function SponsorDetail() {
                   "Cancel anytime — no lock-in",
                 ].map((feat) => (
                   <div key={feat} className="flex items-center gap-2 text-white/80">
-                    <CheckCircle className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                    <CheckCircle className="w-3.5 h-3.5 text-success shrink-0" />
                     <span>{feat}</span>
                   </div>
                 ))}
@@ -526,13 +522,13 @@ export default function SponsorDetail() {
               <div className="flex flex-col sm:flex-row gap-3 pt-1 border-t border-white/10">
                 {isAuthenticated && isPro ? (
                   watchAdded ? (
-                    <div className="flex-1 flex items-center gap-2 justify-center rounded-full bg-emerald-500/20 border border-emerald-500/40 px-6 py-3 text-emerald-300 font-semibold text-sm">
+                    <div className="flex-1 flex items-center gap-2 justify-center rounded-full bg-success/20 border border-success/40 px-6 py-3 text-success font-semibold text-sm">
                       <CheckCircle className="w-4 h-4" />
                       Watching — you&apos;ll be alerted when their licence is restored
                     </div>
                   ) : (
                     <Button
-                      className="flex-1 bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-full px-6 py-5 text-base shadow-lg shadow-primary/30"
+                      className="flex-1 bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-6 py-5 text-base shadow-lg shadow-primary/30"
                       disabled={watchMutation.isPending}
                       onClick={() => watchMutation.mutate({ organisation_name: data.currentName, fingerprint: data.fingerprint })}
                     >
@@ -541,18 +537,14 @@ export default function SponsorDetail() {
                     </Button>
                   )
                 ) : (
-                  <Link href={`/alert-pass/checkout?from=sponsor_page&billing=yearly&company=${encodeURIComponent(data.currentName)}`} className="flex-1">
-                    <Button className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-full px-6 py-5 text-base shadow-lg shadow-primary/30">
+                  <Button asChild className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-6 py-5 text-base shadow-lg shadow-primary/30"><Link href={`/alert-pass/checkout?from=sponsor_page&billing=yearly&company=${encodeURIComponent(data.currentName)}`} className="flex-1">
                       <Bell className="w-4 h-4 mr-2" />
                       Get Alert Pass — £29.99/year
-                    </Button>
-                  </Link>
+                    </Link></Button>
                 )}
-                <Link href="/?search=1">
-                  <Button variant="outline" className="border-white/20 text-white hover:bg-white/10 rounded-full bg-transparent px-5 py-5">
+                <Button asChild variant="outline" className="border-white/20 text-white hover:bg-white/10 bg-transparent px-5 py-5"><Link href="/?search=1">
                     <Search className="w-4 h-4 mr-1.5" />Find active sponsors
-                  </Button>
-                </Link>
+                  </Link></Button>
               </div>
 
               <p className="text-xs text-white/35 text-center">
@@ -562,7 +554,7 @@ export default function SponsorDetail() {
           </div>
         ) : (
           /* ── CTA: active company ──────────────────────────────────────── */
-          <div className="bg-slate-900 dark:bg-slate-800 rounded-xl p-6 text-white">
+          <div className="bg-surface-inverse dark:bg-surface-inverse rounded-xl p-6 text-white">
             <div className="flex items-start gap-4">
               <div className="w-10 h-10 bg-primary/20 rounded-xl flex items-center justify-center shrink-0">
                 <Bell className="w-5 h-5 text-primary-foreground" />
@@ -578,16 +570,12 @@ export default function SponsorDetail() {
                 </p>
                 <div className="mb-5"><FreeWatchForm fingerprint={data.fingerprint} companyName={data.currentName} /></div>
                 <div className="flex gap-3 flex-wrap">
-                  <Link href={`/alert-pass/checkout?from=sponsor_page&billing=yearly&company=${encodeURIComponent(data.currentName)}`}>
-                    <Button className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-full px-6" data-testid="button-set-alert-cta">
+                  <Button asChild className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-6" data-testid="button-set-alert-cta"><Link href={`/alert-pass/checkout?from=sponsor_page&billing=yearly&company=${encodeURIComponent(data.currentName)}`}>
                       Get next-morning alerts — £29.99/year
-                    </Button>
-                  </Link>
-                  <Link href="/sponsors">
-                    <Button variant="outline" className="border-white/20 text-white hover:bg-white/10 bg-transparent">
+                    </Link></Button>
+                  <Button asChild variant="outline" className="border-white/20 text-white hover:bg-white/10 bg-transparent"><Link href="/sponsors">
                       <ArrowLeft className="w-4 h-4 mr-1.5" />Browse Register
-                    </Button>
-                  </Link>
+                    </Link></Button>
                 </div>
               </div>
             </div>

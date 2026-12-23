@@ -6,6 +6,7 @@ import { spring, fadeUp } from "@/lib/animations";
 import { Button } from "@/components/ui/button";
 import SEOHead from "@/components/SEOHead";
 import PageLayout from "@/components/PageLayout";
+import ArchitecturalHeroHeader from "@/components/layout/ArchitecturalHeroHeader";
 
 function ScrollSection({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   const [ref, inView] = useInView({ triggerOnce: true, threshold: 0.15 });
@@ -23,10 +24,8 @@ function ScrollSection({ children, className = "" }: { children: React.ReactNode
 }
 
 export default function About() {
-  const [headerRef, headerInView] = useInView({ triggerOnce: true, threshold: 0.15 });
-
   return (
-    <PageLayout>
+    <PageLayout darkNav>
       <SEOHead
         title="About CheckByAI | Our Mission to Stop Visa Fraud"
         description="CheckByAI was built to protect visa applicants and employers from fake Certificates of Sponsorship. Learn about our mission, technology, and commitment to data privacy."
@@ -39,26 +38,10 @@ export default function About() {
           { name: "About Us", url: "https://checkbyai.net/about" },
         ]}
       />
+      <ArchitecturalHeroHeader plate="s2" title="Our Mission: Protecting People from Visa Fraud" lead="CheckByAI was created because too many people were losing money and risking their immigration status to fraudsters selling fake Certificates of Sponsorship. We built the technology to fight back." />
       <div className="bg-background">
         <div className="max-w-4xl mx-auto px-4 py-12">
-          <motion.div
-            ref={headerRef}
-            initial={{ opacity: 0, y: 32 }}
-            animate={headerInView ? { opacity: 1, y: 0 } : {}}
-            transition={spring}
-            className="text-center mb-12"
-          >
-            <span className="editorial-caption bg-primary/10 rounded-full px-3 py-1.5 inline-flex items-center gap-2 mb-4">
-              <Shield className="w-4 h-4" />
-              About Us
-            </span>
-            <h1 className="editorial-heading text-5xl md:text-6xl text-foreground mb-4">
-              Our Mission: Protecting People from Visa Fraud
-            </h1>
-            <p className="text-muted-foreground editorial-body text-xl max-w-2xl mx-auto">
-              CheckByAI was created because too many people were losing money and risking their immigration status to fraudsters selling fake Certificates of Sponsorship. We built the technology to fight back.
-            </p>
-          </motion.div>
+
 
           <div className="grid gap-8 mb-12">
             <ScrollSection>
@@ -175,17 +158,13 @@ export default function About() {
                 Search the official sponsor register or verify your Certificate of Sponsorship document today.
               </p>
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-                <Link href="/sponsor-monitor">
-                  <Button size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-full">
+                <Button asChild size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90"><Link href="/sponsor-monitor">
                     Search the Register
                     <ArrowRight className="w-4 h-4 ml-2" />
-                  </Button>
-                </Link>
-                <Link href="/dashboard">
-                  <Button size="lg" variant="outline" className="border-primary/30 text-primary hover:bg-primary/10 rounded-full">
+                  </Link></Button>
+                <Button asChild size="lg" variant="outline" className="border-primary/30 text-primary hover:bg-primary/10"><Link href="/dashboard">
                     Verify a CoS
-                  </Button>
-                </Link>
+                  </Link></Button>
               </div>
             </div>
           </ScrollSection>

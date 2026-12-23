@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import PageLayout from "@/components/PageLayout";
+import ArchitecturalHeroHeader from "@/components/layout/ArchitecturalHeroHeader";
 import SEOHead from "@/components/SEOHead";
 import SponsorStatusBadge from "@/components/SponsorStatusBadge";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -64,13 +65,13 @@ const StatCard = memo(function StatCard({
   label, value, color, icon: Icon,
 }: { label: string; value: number | undefined; color: string; icon: React.ComponentType<{ className?: string }> }) {
   return (
-    <div className={`rounded-xl border bg-white dark:bg-slate-900 p-4 flex items-center gap-3 shadow-sm ${color}`}>
+    <div className={`rounded-xl border bg-white dark:bg-surface-inverse p-4 flex items-center gap-3 shadow-sm ${color}`}>
       <div className="rounded-lg p-2 bg-current/10">
         <Icon className="w-5 h-5" />
       </div>
       <div>
         <p className="text-xl font-bold tabular-nums leading-tight">
-          {value !== undefined ? value.toLocaleString() : <span className="inline-block w-16 h-5 bg-slate-200 dark:bg-slate-700 rounded animate-pulse" />}
+          {value !== undefined ? value.toLocaleString() : <span className="inline-block w-16 h-5 bg-muted dark:bg-surface-inverse rounded animate-pulse" />}
         </p>
         <p className="text-xs text-muted-foreground mt-0.5">{label}</p>
       </div>
@@ -232,79 +233,72 @@ export default function SponsorDirectory() {
   }, [data]);
 
   return (
-    <PageLayout>
+    <PageLayout darkNav>
       <SEOHead
         title="UK Licensed Sponsor Register — Browse 124,000+ Employers | CheckByAI"
         description="Search and browse the full UK Home Office Register of Licensed Sponsors (licence listings only — not CoS document verification). Filter by status: Active, Newly Granted, Removed. Updated daily from official gov.uk data."
         canonicalUrl="https://checkbyai.net/sponsors"
       />
 
-      <div className="max-w-7xl mx-auto px-4 py-8 space-y-6">
-
-        {/* ── Header ── */}
-        <div className="flex items-start justify-between flex-wrap gap-3">
-          <div>
-            <div className="flex items-center gap-2 mb-1">
-              <Shield className="w-6 h-6 text-primary" />
-              <h1 className="text-2xl font-bold text-foreground">UK Licensed Sponsor Register</h1>
-            </div>
-            <p className="text-sm text-muted-foreground">
-              Official Home Office data · Updated daily ·{" "}
-              <a
-                href="https://www.gov.uk/government/publications/register-of-licensed-sponsors-workers"
-                target="_blank" rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-primary hover:underline"
-              >
-                Source: gov.uk <ExternalLink className="w-3 h-3" />
-              </a>
-            </p>
-          </div>
-          <div className="flex items-center gap-2 flex-wrap">
+      <ArchitecturalHeroHeader
+        plate="s1"
+        title="UK Licensed Sponsor Register"
+        lead="Official Home Office data, updated daily. Search all 124,000+ licensed sponsors."
+      >
+        <div className="flex flex-wrap items-center gap-3">
+          <Button asChild variant="outline" size="sm" className="border-surface-inverse-border bg-transparent text-surface-inverse-foreground hover:bg-surface-inverse-foreground/10">
             <a href="/api/sponsors/export.csv" download>
-              <Button variant="outline" size="sm" className="shrink-0">
-                <Download className="w-4 h-4 mr-1.5" />
-                Download CSV
-              </Button>
+              <Download className="w-4 h-4 mr-1.5" />
+              Download CSV
             </a>
+          </Button>
+          <Button asChild size="sm">
             <Link href="/sponsor-monitor">
-              <Button variant="default" size="sm" className="shrink-0">
-                <Zap className="w-4 h-4 mr-1.5" />
-                Monitor a Sponsor
-              </Button>
+              <Zap className="w-4 h-4 mr-1.5" />
+              Monitor a Sponsor
             </Link>
-          </div>
+          </Button>
+          <a
+            href="https://www.gov.uk/government/publications/register-of-licensed-sponsors-workers"
+            target="_blank" rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 text-sm text-surface-inverse-muted hover:underline"
+          >
+            Source: gov.uk <ExternalLink className="w-3 h-3" />
+          </a>
         </div>
+      </ArchitecturalHeroHeader>
+      <div className="max-w-7xl mx-auto px-4 py-8 space-y-6">
 
         {/* ── Stats bar ── */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <StatCard
             label="Active Sponsors"
             value={stats?.active}
-            color="text-emerald-700 dark:text-emerald-400"
+            color="text-success dark:text-success"
             icon={CheckCircle}
           />
           <StatCard
             label="Newly Granted"
             value={stats?.newlyGranted}
-            color="text-orange-700 dark:text-orange-400"
+            color="text-warning dark:text-warning"
             icon={Zap}
           />
           <StatCard
             label="Removed (7 days)"
             value={stats?.removedThisWeek}
-            color="text-red-600 dark:text-red-400"
+            color="text-destructive dark:text-destructive"
             icon={XCircle}
           />
           <StatCard
             label="Under Review"
             value={stats?.gracePeriod}
-            color="text-amber-700 dark:text-amber-400"
+            color="text-warning dark:text-warning"
             icon={Clock}
           />
         </div>
 
         {/* ── Filters ── */}
-        <div className="bg-white dark:bg-slate-900 border rounded-xl p-4 shadow-sm space-y-3">
+        <div className="bg-white dark:bg-surface-inverse border rounded-xl p-4 shadow-sm space-y-3">
           <div className="flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1">
               <Label htmlFor="directory-name-filter" className="sr-only">Search company name</Label>
@@ -351,7 +345,7 @@ export default function SponsorDirectory() {
                 className={`px-3 py-1 rounded-full text-xs font-semibold border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
                   statusFilter === tab.value
                     ? "bg-primary text-primary-foreground border-primary"
-                    : "bg-transparent text-muted-foreground border-input hover:border-slate-400"
+                    : "bg-transparent text-muted-foreground border-input hover:border-border"
                 }`}
               >
                 {tab.label}
@@ -416,9 +410,9 @@ export default function SponsorDirectory() {
         </div>
 
         {/* ── Table ── */}
-        <div className="border rounded-xl overflow-hidden bg-white dark:bg-slate-900 shadow-sm">
+        <div className="border rounded-xl overflow-hidden bg-white dark:bg-surface-inverse shadow-sm">
           {/* Table header */}
-          <div className="hidden md:grid grid-cols-[2fr_1fr_1fr_1fr_auto_auto] gap-4 px-4 py-2.5 bg-slate-50 dark:bg-slate-800/50 border-b text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+          <div className="hidden md:grid grid-cols-[2fr_1fr_1fr_1fr_auto_auto] gap-4 px-4 py-2.5 bg-muted dark:bg-surface-inverse/50 border-b text-xs font-semibold text-muted-foreground uppercase tracking-wide">
             <span>Organisation</span>
             <span>Town / City</span>
             <span>Type & Rating</span>
@@ -525,19 +519,17 @@ export default function SponsorDirectory() {
         )}
 
         {/* ── Footer CTA ── */}
-        <div className="bg-slate-50 dark:bg-slate-900/50 border rounded-xl p-6 text-center space-y-2">
+        <div className="bg-muted dark:bg-surface-inverse/50 border rounded-xl p-6 text-center space-y-2">
           <p className="text-sm font-semibold text-foreground">
             Get alerted when any sponsor's licence changes
           </p>
           <p className="text-xs text-muted-foreground">
             Revocations, downgrades, and new grants — delivered to your email, WhatsApp, or SMS.
           </p>
-          <Link href="/sponsor-monitor">
-            <Button size="sm" className="mt-2">
+          <Button asChild size="sm" className="mt-2"><Link href="/sponsor-monitor">
               <Zap className="w-4 h-4 mr-1.5" />
               Set Up Sponsor Alerts
-            </Button>
-          </Link>
+            </Link></Button>
         </div>
       </div>
     </PageLayout>

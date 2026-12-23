@@ -26,7 +26,7 @@ import { PUBLIC_RENDER_ROUTES } from "@shared/publicRoutes";
 
 function Home() {
   // Eager HeroSection here avoids prerendering Home's lazy-loading spinner.
-  return <PageLayout hideFooter darkNav><HeroSection /></PageLayout>;
+  return <PageLayout hideNav hideFooter darkNav><HeroSection /></PageLayout>;
 }
 
 const pages: Record<string, React.ComponentType> = {

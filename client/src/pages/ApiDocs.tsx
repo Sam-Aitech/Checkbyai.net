@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import PageLayout from "@/components/PageLayout";
+import ArchitecturalHeroHeader from "@/components/layout/ArchitecturalHeroHeader";
 import SEOHead from "@/components/SEOHead";
 
 const spring = { type: "spring" as const, stiffness: 100, damping: 15 };
@@ -56,20 +57,18 @@ function CodeBlock({ children, language }: { children: string; language?: string
   };
 
   return (
-    <div className="relative group">
-      <div className="absolute top-2 right-2 z-10">
+    <div className="min-w-0 max-w-full overflow-hidden rounded-xl border border-surface-inverse-border bg-surface-inverse text-surface-inverse-foreground">
+      <div className="flex items-center justify-between gap-2 border-b border-surface-inverse-border px-4 py-1.5">
+        <span className="text-xs font-mono text-surface-inverse-muted">{language ?? "code"}</span>
         <button
           onClick={handleCopy}
           aria-label={copied ? "Code copied" : "Copy code"}
-          className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-muted-foreground hover:text-foreground transition-colors"
+          className="inline-flex items-center gap-1 rounded-md p-1.5 text-surface-inverse-muted transition-colors hover:bg-surface-inverse-foreground/10 hover:text-surface-inverse-foreground"
         >
-          {copied ? <CheckCircle aria-hidden="true" className="w-4 h-4 text-emerald-500" /> : <Copy aria-hidden="true" className="w-4 h-4" />}
+          {copied ? <CheckCircle aria-hidden="true" className="w-4 h-4 text-success" /> : <Copy aria-hidden="true" className="w-4 h-4" />}
         </button>
       </div>
-      {language && (
-        <div className="absolute top-2 left-3 text-xs text-muted-foreground font-mono">{language}</div>
-      )}
-      <pre className="bg-[hsl(235,40%,15%)] text-white rounded-xl p-4 pt-8 overflow-x-auto text-sm font-mono leading-relaxed">
+      <pre className="w-full max-w-full overflow-x-auto p-4 text-sm font-mono leading-relaxed">
         <code>{children}</code>
       </pre>
     </div>
@@ -78,10 +77,10 @@ function CodeBlock({ children, language }: { children: string; language?: string
 
 function MethodBadge({ method }: { method: string }) {
   const colors: Record<string, string> = {
-    GET: "bg-green-600 text-white",
-    POST: "bg-blue-600 text-white",
-    PUT: "bg-yellow-600 text-white",
-    DELETE: "bg-red-600 text-white",
+    GET: "bg-success text-success-foreground",
+    POST: "bg-info text-info-foreground",
+    PUT: "bg-warning text-warning-foreground",
+    DELETE: "bg-destructive text-destructive-foreground",
   };
   return (
     <span className={`px-2.5 py-1 rounded-lg text-xs font-bold font-mono ${colors[method] || "bg-muted-foreground text-background"}`}>
@@ -240,27 +239,18 @@ export default function ApiDocs() {
   const [activeTab, setActiveTab] = useState<"javascript" | "python" | "curl">("javascript");
 
   return (
-    <PageLayout>
+    <PageLayout darkNav>
       <SEOHead
         title="API Documentation (Limited Pilot) | B2B Integration | CheckByAI"
         description="Public API in limited pilot: request access to integrate CoS verification into your immigration consultancy or HR platform. Intended REST contract with document analysis, webhooks, and enterprise features — approval required."
         keywords="CoS verification API pilot, document verification integration, immigration API, HR document check API, B2B verification service"
         canonicalUrl="https://checkbyai.net/api-docs"
       />
+      <ArchitecturalHeroHeader plate="s4" title="API Documentation" lead="Integrate CoS verification into your workflows. Built for immigration consultancies, law firms, and HR platforms. Developer API, limited pilot." />
       <div className="bg-background">
         <div className="max-w-4xl mx-auto px-4 py-12">
-          <div className="text-center mb-12">
-          <div className="editorial-caption bg-primary/10 rounded-full px-3 py-1.5 inline-flex items-center gap-2">
-            <Code className="w-4 h-4" />
-            Developer API — Limited Pilot
-          </div>
-          <h1 className="editorial-heading text-5xl md:text-6xl text-foreground mt-4 mb-4">
-            API Documentation
-          </h1>
-          <p className="text-xl text-muted-foreground editorial-body max-w-2xl mx-auto">
-            Integrate CoS verification into your workflows. Built for immigration consultancies, law firms, and HR platforms.
-          </p>
-          <div role="note" aria-label="API pilot status" className="mt-6 mx-auto max-w-2xl p-4 bg-muted/60 border border-border rounded-xl text-left">
+          <div>
+          <div role="note" aria-label="API pilot status" className="mb-12 mx-auto max-w-2xl p-4 bg-muted/60 border border-border rounded-xl text-left">
             <p className="text-sm text-foreground font-semibold">
               Public API in limited pilot — approval required.
             </p>
@@ -270,7 +260,7 @@ export default function ApiDocs() {
           </div>
         </div>
 
-        <div className="grid gap-8 mb-12">
+        <div className="grid grid-cols-1 gap-8 mb-12 [&>*]:min-w-0">
           <AnimatedSection>
             <div className="theme-card bg-card overflow-hidden">
               <div className="p-6 border-b border-border">
@@ -633,17 +623,15 @@ export default function ApiDocs() {
                 </p>
                 <div className="flex flex-col sm:flex-row gap-3">
                   <a href="mailto:api@checkbyai.net?subject=API%20Access%20Request" className="flex-1">
-                    <Button className="w-full bg-primary text-primary-foreground hover:bg-primary/90 rounded-full">
+                    <Button className="w-full bg-primary text-primary-foreground hover:bg-primary/90">
                       <Send className="w-4 h-4 mr-2" />
                       Request API Access
                     </Button>
                   </a>
-                  <Link href="/technology">
-                    <Button variant="outline" className="w-full border-primary/30 text-primary hover:bg-primary/10 rounded-full">
+                  <Button asChild variant="outline" className="w-full border-primary/30 text-primary hover:bg-primary/10"><Link href="/technology">
                       <ArrowRight className="w-4 h-4 mr-2" />
                       Learn About Our Technology
-                    </Button>
-                  </Link>
+                    </Link></Button>
                 </div>
                 <p className="text-sm text-muted-foreground text-center">
                   Typical response time: within 24 hours on business days
@@ -654,12 +642,10 @@ export default function ApiDocs() {
         </div>
 
           <div className="text-center">
-            <Link href="/dashboard">
-              <Button size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-full">
+            <Button asChild size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90"><Link href="/dashboard">
                 <Shield className="w-5 h-5 mr-2" />
                 Try Verification Now
-              </Button>
-            </Link>
+              </Link></Button>
           </div>
         </div>
       </div>

@@ -1,13 +1,32 @@
+import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
-  AlertTriangle, ArrowDown, ArrowUp, XCircle, PlusCircle, Route, Calendar, Building2, Loader2
+  AlertTriangle,
+  ArrowDown,
+  ArrowUp,
+  Building2,
+  Calendar,
+  Loader2,
+  PlusCircle,
+  RefreshCw,
+  Route,
+  XCircle,
+  type LucideIcon,
 } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { Link, useSearch } from "wouter";
+import {
+  describeSponsorChangeType,
+  formatSponsorTransition,
+  type SponsorChangeCategory,
+  type SponsorChangeTone,
+} from "@shared/sponsorChangeLabels";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import ArchitecturalHeroHeader from "@/components/layout/ArchitecturalHeroHeader";
+import { Container } from "@/components/layout/Section";
 import PageLayout from "@/components/PageLayout";
 import SEOHead from "@/components/SEOHead";
-import { useSearch } from "wouter";
+import { cn } from "@/lib/utils";
 
 interface SponsorChange {
   id: number;
@@ -26,41 +45,76 @@ interface ChangesResponse {
   totalPages?: number;
 }
 
-const changeConfig: Record<string, { label: string; icon: any; color: string; bg: string; border: string }> = {
-  REMOVED: { label: "Removed", icon: XCircle, color: "text-red-600 dark:text-red-400", bg: "bg-red-50 dark:bg-red-950/30", border: "border-red-200 dark:border-red-800" },
-  ADDED: { label: "Added", icon: PlusCircle, color: "text-blue-600 dark:text-blue-400", bg: "bg-blue-50 dark:bg-blue-950/30", border: "border-blue-200 dark:border-blue-800" },
-  DOWNGRADED: { label: "Downgraded", icon: ArrowDown, color: "text-orange-600 dark:text-orange-400", bg: "bg-orange-50 dark:bg-orange-950/30", border: "border-orange-200 dark:border-orange-800" },
-  UPGRADED: { label: "Upgraded", icon: ArrowUp, color: "text-green-600 dark:text-green-400", bg: "bg-green-50 dark:bg-green-950/30", border: "border-green-200 dark:border-green-800" },
-  ROUTE_CHANGE: { label: "Route Changed", icon: Route, color: "text-purple-600 dark:text-purple-400", bg: "bg-purple-50 dark:bg-purple-950/30", border: "border-purple-200 dark:border-purple-800" },
+const TONE_SURFACE: Record<SponsorChangeTone, string> = {
+  danger: "border-destructive/25 bg-destructive/5",
+  warning: "border-warning/25 bg-warning/5",
+  success: "border-success/25 bg-success/5",
+  info: "border-info/25 bg-info/5",
+  neutral: "border-border bg-card",
 };
 
+const TONE_ICON: Record<SponsorChangeTone, string> = {
+  danger: "text-destructive",
+  warning: "text-warning",
+  success: "text-success",
+  info: "text-info",
+  neutral: "text-muted-foreground",
+};
+
+const TONE_BADGE: Record<SponsorChangeTone, string> = {
+  danger: "st-soft-danger",
+  warning: "st-soft-warning",
+  success: "st-soft-success",
+  info: "st-soft-info",
+  neutral: "st-soft-neutral",
+};
+
+const CATEGORY_ICONS: Record<SponsorChangeCategory, LucideIcon> = {
+  revoked: XCircle,
+  downgraded: ArrowDown,
+  upgraded: ArrowUp,
+  added: PlusCircle,
+  reinstated: RefreshCw,
+  route: Route,
+  other: Building2,
+};
+
+const FILTER_TABS: ReadonlyArray<{ value: "all" | SponsorChangeCategory; label: string }> = [
+  { value: "all", label: "All changes" },
+  { value: "revoked", label: "Revoked" },
+  { value: "downgraded", label: "Under review & downgraded" },
+  { value: "added", label: "Newly granted" },
+  { value: "reinstated", label: "Reinstated" },
+];
+
 function ChangeCard({ change }: { change: SponsorChange }) {
-  const config = changeConfig[change.changeType] || changeConfig.ADDED;
-  const Icon = config.icon;
+  const desc = describeSponsorChangeType(change.changeType, change.previousValue, change.newValue);
+  const Icon = CATEGORY_ICONS[desc.category];
+  const transition = formatSponsorTransition(change.previousValue, change.newValue);
 
   return (
-    <div className={`flex items-start gap-3 p-4 rounded-lg border ${config.bg} ${config.border}`}>
-      <div className={`mt-0.5 ${config.color}`}>
-        <Icon className="h-5 w-5" />
+    <div className={cn("flex items-start gap-3.5 rounded-lg border p-4 transition-colors", TONE_SURFACE[desc.tone])}>
+      <div className={cn("mt-0.5 shrink-0", TONE_ICON[desc.tone])}>
+        <Icon className="h-5 w-5" aria-hidden="true" />
       </div>
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2 flex-wrap">
-          <span className="font-semibold text-sm text-gray-900 dark:text-gray-100">{change.organisationName}</span>
-          <Badge variant="outline" className={`text-xs ${config.color} ${config.border}`}>{config.label}</Badge>
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-sm font-semibold text-foreground">{change.organisationName}</span>
+          <span className={cn("st-soft", TONE_BADGE[desc.tone])}>{desc.label}</span>
         </div>
-        {(change.previousValue || change.newValue) && (
-          <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-            {change.previousValue && change.newValue
-              ? `${change.previousValue} → ${change.newValue}`
-              : change.newValue
-                ? `Now: ${change.newValue}`
-                : `Was: ${change.previousValue}`
-            }
+        {transition && <p className="mt-1 text-xs font-medium text-muted-foreground">{transition}</p>}
+        {change.detectedAt && (
+          <p className="mt-1 text-xs text-muted-foreground">
+            Detected{" "}
+            {new Date(change.detectedAt).toLocaleString("en-GB", {
+              day: "numeric",
+              month: "short",
+              year: "numeric",
+              hour: "2-digit",
+              minute: "2-digit",
+            })}
           </p>
         )}
-        <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">
-          {change.detectedAt ? new Date(change.detectedAt).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : ""}
-        </p>
       </div>
     </div>
   );
@@ -70,15 +124,33 @@ export default function SponsorChanges() {
   const params = new URLSearchParams(useSearch());
   const rawPage = params.get("page") ?? "1";
   const page = /^[1-9]\d*$/.test(rawPage) ? Math.min(Number(rawPage), 100_000) : 1;
+  const [filter, setFilter] = useState<"all" | SponsorChangeCategory>("all");
+
   const { data, isLoading, error } = useQuery<ChangesResponse>({
     queryKey: [`/api/sponsor-changes?page=${page}&limit=50`],
-    refetchInterval: 60000,
+    refetchInterval: 60_000,
   });
 
-  const sortedDates = data?.grouped ? Object.keys(data.grouped).sort((a, b) => b.localeCompare(a)) : [];
+  const sortedDates = useMemo(
+    () => (data?.grouped ? Object.keys(data.grouped).sort((a, b) => b.localeCompare(a)) : []),
+    [data?.grouped],
+  );
+
+  const filteredByDate = useMemo(() => {
+    if (!data?.grouped) return [] as Array<{ dateKey: string; items: SponsorChange[] }>;
+    return sortedDates
+      .map((dateKey) => {
+        const items = data.grouped[dateKey].filter((c) => {
+          if (filter === "all") return true;
+          return describeSponsorChangeType(c.changeType, c.previousValue, c.newValue).category === filter;
+        });
+        return { dateKey, items };
+      })
+      .filter((entry) => entry.items.length > 0);
+  }, [data?.grouped, filter, sortedDates]);
 
   return (
-    <PageLayout>
+    <PageLayout darkNav>
       <SEOHead
         title="UK Sponsor Licence Revocations Today | Live Register Updates | CheckByAI"
         description="Which UK sponsor licences were revoked today? See live changes from the Home Office register — additions, removals, downgrades — updated daily."
@@ -87,7 +159,7 @@ export default function SponsorChanges() {
         ogDescription="Live daily updates from the UK sponsor licence register. See which employers lost their licence today."
         breadcrumbs={[
           { name: "Home", url: "https://checkbyai.net/" },
-          { name: "Sponsor Changes", url: "https://checkbyai.net/sponsor-changes" }
+          { name: "Sponsor Changes", url: "https://checkbyai.net/sponsor-changes" },
         ]}
         structuredData={{
           "@context": "https://schema.org",
@@ -99,120 +171,179 @@ export default function SponsorChanges() {
         }}
       />
 
-      <div className="max-w-4xl mx-auto px-4 py-8 sm:py-12">
-        <div className="text-center mb-8">
-          <div className="flex items-center justify-center gap-2 mb-3">
-            <Building2 className="h-7 w-7 text-primary" />
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100">Sponsor Licence Changes</h1>
-          </div>
-          <p className="text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
-            Recent changes detected in the UK Home Office Register of Licensed Sponsors over the last 7 days.
-            Data sourced from <a href="https://www.gov.uk/government/publications/register-of-licensed-sponsors-workers" target="_blank" rel="noopener noreferrer" className="text-primary underline hover:no-underline">gov.uk</a>.
-          </p>
-        </div>
+      <ArchitecturalHeroHeader
+        plate="s2"
+        title="Sponsor Licence Changes"
+        lead={
+          <>
+            Recent additions, revocations, reinstatements, and rating changes detected on the UK Home Office Register of Licensed Sponsors
+            over the last 7 days. Data sourced from{" "}
+            <a
+              href="https://www.gov.uk/government/publications/register-of-licensed-sponsors-workers"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded text-surface-inverse-accent underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-surface-inverse-accent"
+            >
+              GOV.UK
+            </a>
+            .
+          </>
+        }
+      />
 
-        {isLoading && (
-          <div className="space-y-4">
-            {[1, 2, 3].map(i => (
-              <Card key={i}>
-                <CardHeader><Skeleton className="h-6 w-40" /></CardHeader>
-                <CardContent className="space-y-3">
-                  <Skeleton className="h-16 w-full" />
-                  <Skeleton className="h-16 w-full" />
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        )}
-
-        {error && (
-          <Card className="border-red-200 dark:border-red-800">
-            <CardContent className="p-6 text-center">
-              <AlertTriangle className="h-8 w-8 text-red-500 mx-auto mb-2" />
-              <p className="text-gray-600 dark:text-gray-400">Failed to load sponsor changes. Please try again later.</p>
-            </CardContent>
-          </Card>
-        )}
-
-        {data && data.totalCount === 0 && !isLoading && (
-          <Card>
-            <CardContent className="p-8 text-center">
-              <Building2 className="h-10 w-10 text-gray-300 dark:text-gray-600 mx-auto mb-3" />
-              <h3 className="text-lg font-semibold text-gray-700 dark:text-gray-300 mb-1">No changes detected</h3>
-              <p className="text-gray-500 dark:text-gray-400">No sponsor licence changes have been detected in the last 7 days. This is normal: changes typically occur a few times per week.</p>
-            </CardContent>
-          </Card>
-        )}
-
-        {data && sortedDates.length > 0 && (
-          <div className="space-y-6">
-            <div className="flex items-center justify-between">
-              <p className="text-sm text-gray-500 dark:text-gray-400">
-                {data.totalCount} change{data.totalCount !== 1 ? "s" : ""} across {sortedDates.length} day{sortedDates.length !== 1 ? "s" : ""}
-              </p>
-              <Badge variant="outline" className="text-xs">
-                <Loader2 className="h-3 w-3 mr-1 animate-spin" /> Live updates
-              </Badge>
+      <Container className="py-10 sm:py-14">
+        <div className="mx-auto max-w-4xl">
+          <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter licence changes">
+              {FILTER_TABS.map((tab) => {
+                const active = filter === tab.value;
+                return (
+                  <button
+                    key={tab.value}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setFilter(tab.value)}
+                    className={cn(
+                      "min-h-10 rounded-lg border px-3.5 py-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      active
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground",
+                    )}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
             </div>
 
-            {sortedDates.map(dateKey => {
-              const dayChanges = data.grouped[dateKey];
-              const formattedDate = new Date(dateKey + "T00:00:00").toLocaleDateString("en-GB", {
-                weekday: "long", day: "numeric", month: "long", year: "numeric"
-              });
+            <span className="st-soft st-soft-info">
+              <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
+              Updated nightly
+            </span>
+          </div>
 
-              const summary: Record<string, number> = {};
-              for (const c of dayChanges) {
-                summary[c.changeType] = (summary[c.changeType] || 0) + 1;
-              }
+          {isLoading && (
+            <div className="space-y-4">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="theme-card p-6 space-y-3">
+                  <Skeleton className="h-6 w-48" />
+                  <Skeleton className="h-16 w-full" />
+                  <Skeleton className="h-16 w-full" />
+                </div>
+              ))}
+            </div>
+          )}
 
-              return (
-                <Card key={dateKey}>
-                  <CardHeader className="pb-3">
-                    <div className="flex items-center justify-between flex-wrap gap-2">
-                      <CardTitle className="text-base flex items-center gap-2">
-                        <Calendar className="h-4 w-4 text-gray-400" />
+          {error && (
+            <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-6 text-center">
+              <AlertTriangle className="mx-auto mb-2 h-8 w-8 text-destructive" aria-hidden="true" />
+              <p className="text-sm text-foreground">Failed to load sponsor changes. Please try again shortly.</p>
+            </div>
+          )}
+
+          {data && data.totalCount === 0 && !isLoading && (
+            <div className="theme-card p-8 text-center">
+              <Building2 className="mx-auto mb-3 h-10 w-10 text-muted-foreground" aria-hidden="true" />
+              <h2 className="type-h3 text-foreground">No changes detected</h2>
+              <p className="type-body mt-2 text-muted-foreground">
+                No sponsor licence changes have been detected in the last 7 days. Changes typically appear on weeknights following Home
+                Office updates.
+              </p>
+            </div>
+          )}
+
+          {data && data.totalCount > 0 && filteredByDate.length === 0 && !isLoading && (
+            <div className="theme-card p-8 text-center">
+              <p className="type-body text-muted-foreground">No changes on this page match the selected filter.</p>
+              <Button variant="outline" size="sm" className="mt-4" onClick={() => setFilter("all")}>
+                Show all changes
+              </Button>
+            </div>
+          )}
+
+          {data && filteredByDate.length > 0 && (
+            <div className="space-y-6">
+              <p className="text-sm text-muted-foreground">
+                Showing {data.totalCount} recorded change{data.totalCount !== 1 ? "s" : ""} across {sortedDates.length} day
+                {sortedDates.length !== 1 ? "s" : ""}
+              </p>
+
+              {filteredByDate.map(({ dateKey, items }) => {
+                const formattedDate = new Date(`${dateKey}T00:00:00`).toLocaleDateString("en-GB", {
+                  weekday: "long",
+                  day: "numeric",
+                  month: "long",
+                  year: "numeric",
+                });
+
+                const summary = new Map<string, { label: string; tone: SponsorChangeTone; count: number }>();
+                for (const c of items) {
+                  const info = describeSponsorChangeType(c.changeType, c.previousValue, c.newValue);
+                  const prev = summary.get(info.label);
+                  if (prev) prev.count += 1;
+                  else summary.set(info.label, { label: info.label, tone: info.tone, count: 1 });
+                }
+
+                return (
+                  <section key={dateKey} className="theme-card overflow-hidden">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-muted/50 px-5 py-4">
+                      <h2 className="type-h3 flex items-center gap-2 text-foreground">
+                        <Calendar className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
                         {formattedDate}
-                      </CardTitle>
-                      <div className="flex gap-1.5 flex-wrap">
-                        {Object.entries(summary).map(([type, count]) => {
-                          const cfg = changeConfig[type];
-                          return cfg ? (
-                            <Badge key={type} variant="outline" className={`text-xs ${cfg.color} ${cfg.border}`}>
-                              {cfg.label}: {count}
-                            </Badge>
-                          ) : null;
-                        })}
+                      </h2>
+                      <div className="flex flex-wrap gap-1.5">
+                        {Array.from(summary.values()).map((item) => (
+                          <span key={item.label} className={cn("st-soft", TONE_BADGE[item.tone])}>
+                            {item.label}: {item.count}
+                          </span>
+                        ))}
                       </div>
                     </div>
-                  </CardHeader>
-                  <CardContent className="space-y-2">
-                    {dayChanges.map(change => (
-                      <ChangeCard key={change.id} change={change} />
-                    ))}
-                  </CardContent>
-                </Card>
-              );
-            })}
-          </div>
-        )}
+                    <div className="space-y-2.5 p-5">
+                      {items.map((change) => (
+                        <ChangeCard key={change.id} change={change} />
+                      ))}
+                    </div>
+                  </section>
+                );
+              })}
+            </div>
+          )}
 
-        {data && (
-          <nav aria-label="Register pages" className="mt-6 flex justify-between">
-            {page > 1 && <a href={`/sponsor-changes?page=${page - 1}`}>Previous page</a>}
-            <span>Page {page}</span>
-            {page < (data.totalPages ?? 1) && <a href={`/sponsor-changes?page=${page + 1}`}>Next page</a>}
-          </nav>
-        )}
-        <div className="mt-8 p-4 bg-gray-50 dark:bg-gray-900/50 rounded-lg border border-gray-200 dark:border-gray-800 text-center">
-          <p className="text-sm text-gray-500 dark:text-gray-400">
-            Want to get notified when a specific company's status changes?{" "}
-            <a href="/sponsor-monitor" className="text-primary font-medium underline hover:no-underline">
-              Set up a watch on Sponsor Monitor
-            </a>
-          </p>
+          {data && (
+            <nav aria-label="Register pages" className="mt-8 flex items-center justify-between text-sm">
+              {page > 1 ? (
+                <Button asChild variant="outline" size="sm">
+                  <a href={`/sponsor-changes?page=${page - 1}`}>Previous page</a>
+                </Button>
+              ) : (
+                <span />
+              )}
+              <span className="font-medium text-muted-foreground">Page {page}</span>
+              {page < (data.totalPages ?? 1) ? (
+                <Button asChild variant="outline" size="sm">
+                  <a href={`/sponsor-changes?page=${page + 1}`}>Next page</a>
+                </Button>
+              ) : (
+                <span />
+              )}
+            </nav>
+          )}
+
+          <div className="theme-card mt-10 flex flex-col items-center justify-between gap-4 p-6 sm:flex-row">
+            <div>
+              <h2 className="type-h3 text-foreground">Watch a specific UK sponsor</h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Receive an email, WhatsApp, or SMS digest when an employer on your watchlist changes status.
+              </p>
+            </div>
+            <Button asChild>
+              <Link href="/sponsor-monitor">Set up Sponsor Monitor</Link>
+            </Button>
+          </div>
         </div>
-      </div>
+      </Container>
     </PageLayout>
   );
 }
