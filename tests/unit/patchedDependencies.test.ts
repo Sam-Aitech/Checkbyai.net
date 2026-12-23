@@ -9,6 +9,7 @@ const MINIMUMS: Record<string, string> = {
   "es-toolkit": "1.53.1",
   minimatch: "11.0.10",
   parse5: "8.1.1",
+  "postcss-selector-parser": "6.1.6",
 };
 
 const lock = JSON.parse(readFileSync(resolve(__dirname, "../../package-lock.json"), "utf8")) as {
@@ -29,4 +30,9 @@ describe("patched transitive dependencies", () => {
       expect(installed.filter(({ version }) => !atLeast(version, minimum))).toEqual([]);
     });
   }
+
+  it("declares an override floor that keeps postcss-selector-parser patched", () => {
+    const pkg = JSON.parse(readFileSync(resolve(__dirname, "../../package.json"), "utf8"));
+    expect(pkg.overrides["@tailwindcss/typography"]["postcss-selector-parser"]).toBe("^6.1.6");
+  });
 });
