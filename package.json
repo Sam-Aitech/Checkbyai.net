@@ -188,7 +188,7 @@
     "bufferutil": "^4.2.0"
   },
   "overrides": {
-    "axios": "^1.20.0",
+    "axios": "^1.21.0",
     "cross-spawn": "^7.1.2",
     "follow-redirects": ">=1.16.2",
     "uuid": ">=12.0.0",
@@ -210,6 +210,7 @@
     "socket.io-adapter": {
       ".": ">=2.5.9",
       "ws": ">=8.23.0"
-    }
+    },
+    "parse5": "^8.1.1"
   }
 }
