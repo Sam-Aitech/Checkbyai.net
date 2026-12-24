@@ -48,12 +48,9 @@
 
 ## 🖥️ How It Works
 
-```
-1. Upload a CoS PDF  →  2. AI scans 6 data points  →  3. Get a risk score in seconds
+![CheckByAI monitors 124,000+ UK sponsors nightly and verifies CoS PDFs in seconds](docs/visuals/01_how_checkbyai_works.png)
 
-
-1. Enter a sponsor name  →  2. CheckByAI checks the register  →  3. Get instant listing status + scheduled digest alerts
-```
+*Sources: `README.md`, `docs/INDEX.md`, `docs/APP_FLOW.md`, `server/utils/sponsorMonitorJob.ts`, `server/services/pdfAnalyzer.ts`.*
 
 ---
 
