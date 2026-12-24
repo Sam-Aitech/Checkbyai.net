@@ -789,7 +789,7 @@ export async function buildDiagnosticsReport(): Promise<DiagnosticsReport> {
 
   if (pythonBackend.value && pythonBackend.value.online === false) {
     recommendations.push(
-      "Python ETL backend offline — CSV URL discovery falls back to cheerio/scrapling. Check docker compose.",
+      "Python ETL backend offline — CSV URL discovery falls back to the Node scraper/scrapling. Check docker compose.",
     );
   }
 

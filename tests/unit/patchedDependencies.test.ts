@@ -3,9 +3,10 @@ import { resolve } from "node:path";
 import { describe, it, expect } from "vitest";
 
 // Minimum patched releases for high advisories that failed `npm run audit` (2026-12-23).
-// domutils is absent on purpose: cheerio 1.2.0 crashes on domutils 4, see audit-ci.jsonc.
 const MINIMUMS: Record<string, string> = {
   axios: "1.21.0",
+  "css-what": "8.1.0",
+  domutils: "4.0.3",
   "es-toolkit": "1.53.1",
   minimatch: "11.0.10",
   parse5: "8.1.1",
@@ -34,5 +35,14 @@ describe("patched transitive dependencies", () => {
   it("declares an override floor that keeps postcss-selector-parser patched", () => {
     const pkg = JSON.parse(readFileSync(resolve(__dirname, "../../package.json"), "utf8"));
     expect(pkg.overrides["@tailwindcss/typography"]["postcss-selector-parser"]).toBe("^6.1.6");
+  });
+
+  it("no longer installs cheerio, which pins the vulnerable domutils and css-what lines", () => {
+    expect(Object.keys(lock.packages).filter((path) => path.endsWith("node_modules/cheerio"))).toEqual([]);
+  });
+
+  it("carries no audit allowlist entries", () => {
+    const config = readFileSync(resolve(__dirname, "../../audit-ci.jsonc"), "utf8");
+    expect(config).toMatch(/"allowlist":\s*\[\s*\]/);
   });
 });

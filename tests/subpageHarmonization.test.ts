@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { load } from "cheerio";
+import { parse } from "node-html-parser";
 import { beforeAll, describe, expect, it } from "vitest";
 import { findDesignViolations } from "../client/src/lib/designRules";
 import { publicPageContent } from "../server/ssr/publicPageContent";
@@ -40,7 +40,7 @@ describe("Site-wide £10k design system harmonization", () => {
 
   it("upgrades /pricing with ArchitecturalHeroHeader and eliminates the orphaned single-card annual grid", () => {
     const html = publicPageContent("/pricing");
-    const $ = load(html);
+    const $ = (selector: string) => parse(html).querySelectorAll(selector);
     expect($("[data-arch-hero]").length).toBe(1);
     const annualGridCards = $('[data-annual-grid] [data-testid="pricing-plan-cta"]');
     expect(annualGridCards.length).toBe(2);
@@ -57,7 +57,7 @@ describe("Site-wide £10k design system harmonization", () => {
     "renders %s with unified 4K ArchitecturalHeroHeader and single H1",
     (route) => {
       const html = publicPageContent(route);
-      const $ = load(html);
+      const $ = (selector: string) => parse(html).querySelectorAll(selector);
       expect($("[data-arch-hero]").length).toBe(1);
       expect($("h1").length).toBe(1);
     },
