@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { load } from "cheerio";
+import { parse } from "node-html-parser";
 import { beforeAll, describe, expect, it } from "vitest";
 import { publicPageContent } from "../server/ssr/publicPageContent";
 
@@ -45,10 +45,10 @@ describe("5-chapter 4K Nano Banana Parallax homepage integration", () => {
 
   it("prerenders the 5-chapter 4K stage with Z-sandwiched cover title, zero async-decoding layer flashes, native dialogs, and single H1", () => {
     const html = publicPageContent("/");
-    const $ = load(html);
+    const $ = (selector: string) => parse(html).querySelectorAll(selector);
 
     expect($("h1")).toHaveLength(1);
-    expect($("h1").text()).toContain("Get notified when your sponsor's licence changes");
+    expect($("h1").map((h1) => h1.text).join("")).toContain("Get notified when your sponsor's licence changes");
     expect($(".cover-title").length).toBe(1);
     expect($("[data-top-chrome]").length).toBe(1);
     expect($("dialog").length).toBeGreaterThanOrEqual(2);
@@ -56,7 +56,7 @@ describe("5-chapter 4K Nano Banana Parallax homepage integration", () => {
     for (const file of EXPECTED_4K_LAYERS) {
       const img = $(`img[src="/assets/layers/${file}"]`);
       expect(img.length, `expected <img> for ${file}`).toBe(1);
-      expect(img.attr("decoding"), `${file} must omit decoding="async"`).toBeUndefined();
+      expect(img[0].getAttribute("decoding"), `${file} must omit decoding="async"`).toBeUndefined();
     }
   });
 });

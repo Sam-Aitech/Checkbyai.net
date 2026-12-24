@@ -2,7 +2,7 @@ import { build } from "esbuild";
 import { mkdir, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { load } from "cheerio";
+import { staticizeHtml } from "./lib/staticizeHtml";
 
 const runTag = `${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 await mkdir("generated-artifacts", { recursive: true });
@@ -27,16 +27,9 @@ try {
   const { renderPublicPages } = await import(pathToFileURL(bundle).href);
   const pages = renderPublicPages() as Record<string, string>;
   for (const [route, html] of Object.entries(pages)) {
-    const $ = load(html, null, false);
-    // Intersection/scroll animations have no browser to activate them in a
-    // no-JS response. Keep all real content visible until React takes over.
-    $("[style]").each((_, el) => {
-      const style = $(el).attr("style") ?? "";
-      $(el).attr("style", style.replace(/opacity:\s*0(?=;|$)/g, "opacity:1")
-        .replace(/transform:[^;]*(;|$)/g, ""));
-    });
-    if ($("h1").length !== 1) throw new Error(`Expected one H1 when rendering ${route}`);
-    pages[route] = $.html();
+    const staticPage = staticizeHtml(html);
+    if (staticPage.h1Count !== 1) throw new Error(`Expected one H1 when rendering ${route}`);
+    pages[route] = staticPage.html;
   }
   await mkdir("dist", { recursive: true });
   const tmpOut = path.resolve(`dist/ssr-pages.${runTag}.tmp.json`);

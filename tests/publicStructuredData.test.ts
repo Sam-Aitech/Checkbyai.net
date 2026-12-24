@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import express from "express";
 import request from "supertest";
-import { load } from "cheerio";
+import { parse } from "node-html-parser";
 import { registerSeoRoutes } from "../server/routes/seo";
 import { publicPageContent } from "../server/ssr/publicPageContent";
 import { buildCheckFakeCosSchema, buildFakeCosRecoverySchema } from "@shared/guideSchemas";
@@ -26,8 +26,7 @@ registerSeoRoutes(app);
 app.use(express.static(path.resolve("client/public")));
 
 function schemas(html: string): Record<string, any>[] {
-  const $ = load(html);
-  return $('script[type="application/ld+json"]').toArray().map(el => JSON.parse($(el).text()));
+  return parse(html).querySelectorAll('script[type="application/ld+json"]').map(el => JSON.parse(el.rawText));
 }
 
 function nodes(html: string): Record<string, any>[] {
@@ -113,8 +112,8 @@ describe("initial public HTML structured data", () => {
     const json = serializeJsonLd(value);
     expect(json).not.toMatch(/[<>&\u2028\u2029]/);
     expect(JSON.parse(json)).toEqual(value);
-    const $ = load(`<script type="application/ld+json">${json}</script>`);
-    expect($("script")).toHaveLength(1);
+    const root = parse(`<script type="application/ld+json">${json}</script>`);
+    expect(root.querySelectorAll("script")).toHaveLength(1);
   });
 });
 
@@ -129,8 +128,8 @@ describe("standalone branded favicon coverage", () => {
     const response = await request(app).get(route).set("Accept", "text/html");
     expect(response.status).toBe(200);
     for (const html of [source, response.text]) {
-      const $ = load(html);
-      expect($('head link[rel="icon"][type="image/svg+xml"]').attr("href")).toBe("/favicon.svg");
+      const icon = parse(html).querySelector('head link[rel="icon"][type="image/svg+xml"]');
+      expect(icon?.getAttribute("href")).toBe("/favicon.svg");
     }
   });
 

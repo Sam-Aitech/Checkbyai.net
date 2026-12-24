@@ -4,7 +4,8 @@ import { Readable } from "stream";
 import { execFile } from "child_process";
 import { promisify } from "util";
 import path from "path";
-import * as cheerio from "cheerio";
+import { parse as parseHtml } from "parse5";
+import { htmlElements } from "./htmlElements";
 import { sql } from "drizzle-orm";
 import { sendAdminAlert } from "./adminAlert";
 import { ensureTodaysArchive, parseCsvFile } from "./csvArchiver";
@@ -135,7 +136,7 @@ async function fetchWithTimeout(
 // ── CSV URL Discovery ─────────────────────────────────────────────────────────
 
 /**
- * Primary: cheerio-based scraper (fast, in-process, <100 ms).
+ * Primary: parse5-based scraper (fast, in-process, <100 ms).
  * Renamed from the original findCsvUrl() to allow fallback wrapping.
  */
 async function findCsvUrlPrimary(): Promise<string> {
@@ -172,8 +173,6 @@ async function findCsvUrlPrimary(): Promise<string> {
   }
 
   const html = await response.text();
-  const $ = cheerio.load(html);
-
   function isAllowedCsvHref(raw: string): boolean {
     try {
       const parsed = new URL(raw);
@@ -188,13 +187,14 @@ async function findCsvUrlPrimary(): Promise<string> {
   }
 
   let csvUrl: string | null = null;
-  $("a[href]").each((_i, el) => {
-    const href = $(el).attr("href");
+  for (const element of htmlElements(parseHtml(html))) {
+    if (element.tagName !== "a") continue;
+    const href = element.attrs.find((attr) => attr.name === "href")?.value;
     if (href && isAllowedCsvHref(href)) {
       csvUrl = href;
-      return false;
+      break;
     }
-  });
+  }
 
   if (!csvUrl) {
     throw new Error(
@@ -247,7 +247,7 @@ async function runScraplingScript(): Promise<ScraplingResponse> {
 
 /**
  * Entry point for CSV URL discovery.
- * Tries cheerio first; on failure escalates to the Scrapling Python subprocess.
+ * Tries the parse5 scraper first; on failure escalates to the Scrapling Python subprocess.
  * Can return either a CSV URL string or ScraplingResponse with HTML records.
  */
 async function findCsvUrl(): Promise<string | ScraplingResponse> {
@@ -256,7 +256,7 @@ async function findCsvUrl(): Promise<string | ScraplingResponse> {
   } catch (primaryErr: any) {
     logger.warn(
       { err: primaryErr.message },
-      "[SponsorListFetcher] Cheerio scraper failed, trying Scrapling fallback:",
+      "[SponsorListFetcher] Primary scraper failed, trying Scrapling fallback:",
     );
 
     return await runScraplingScript();
@@ -265,7 +265,7 @@ async function findCsvUrl(): Promise<string | ScraplingResponse> {
 
 /**
  * Discovers the CSV download URL for the UK Gov sponsor register.
- * Tries cheerio first, then Scrapling as fallback.
+ * Tries the parse5 scraper first, then Scrapling as fallback.
  * Throws if only the HTML fallback is available — the monitor job requires the full CSV.
  */
 export async function discoverCsvUrl(): Promise<string> {

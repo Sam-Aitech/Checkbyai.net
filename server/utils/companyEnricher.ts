@@ -94,7 +94,7 @@ export async function getOrFetchEnrichment(
 
 /**
  * Calls the Python FastAPI backend to scrape Companies House.
- * Python backend handles the actual Scrapling HTTP fetch + cheerio parsing.
+ * Python backend handles the actual Scrapling HTTP fetch and parsing.
  */
 async function scrapeCompaniesHouse(companyName: string): Promise<{
   companyNumber: string | null;

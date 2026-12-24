@@ -20,17 +20,5 @@
   //   1.10.0, but the OpenTelemetry SDK packages Sentry pulls in (core, resources, sdk-trace-base,
   //   all 2.12.0) declare support only up to <1.10.0, so `npm ls` reports an invalid peer.
   //   review by 2026-12-01: drop the override once those packages accept api 1.10.
-  // Added 2026-12-23: domutils denial-of-service advisories, fixed only in domutils 4.x.
-  //   cheerio 1.2.0 (the latest release) crashes on domutils 4 (css-select calls the removed
-  //   `isTag`), so there is no version to move to. Our inputs are our own prerendered pages and
-  //   the gov.uk register page fetched over HTTPS; getFeed() (GHSA-67qx) is never called.
-  //   review by 2027-03-01: drop these once cheerio ships on domutils 4, or replace cheerio.
-  "allowlist": [
-    "GHSA-42h4-gpjh-8xhf|cheerio>domutils",
-    "GHSA-42h4-gpjh-8xhf|css-select>domutils",
-    "GHSA-42h4-gpjh-8xhf|htmlparser2>domutils>",
-    "GHSA-67qx-9g9r-35qr|cheerio>domutils",
-    "GHSA-67qx-9g9r-35qr|css-select>domutils",
-    "GHSA-67qx-9g9r-35qr|htmlparser2>domutils>"
-  ]
+  "allowlist": []
 }
