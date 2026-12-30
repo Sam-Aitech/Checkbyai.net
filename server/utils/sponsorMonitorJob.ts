@@ -5,7 +5,7 @@ import { eq, sql, and, inArray, gte } from "drizzle-orm";
 import { discoverCsvUrl, generateFingerprint, type SponsorChange } from "./sponsorListFetcher";
 import { ensureTodaysArchive, getArchiveForDate, parseCsvFile } from "./csvArchiver";
 import { runCsvDiff, getCsvdiffPath, type CsvDiffResult } from "./binaryRunner";
-import { applyStateMachine } from "./sponsorStateMachine";
+import { applyRegisterOnce } from "./registerApply";
 import { rebuildSponsorIndex } from "./sponsorSearch";
 import { flushSponsorCaches } from "./redisClient";
 import { isExpectedPublishDay } from "./ukBankHolidays";
@@ -543,16 +543,8 @@ export async function runSponsorMonitorJob(
 
           // Run the state machine for this date.
           log.info({ date: stale.snapshotDate }, `[SponsorMonitorJob] Auto-reprocessing PENDING_SYNC archive…`);
-          await applyStateMachine(diff, stale.snapshotDate, archive.fingerprintedFilePath);
-
-          // Mark the archive as SYNCED.
-          await db
-            .update(csvArchive)
-            .set({ syncStatus: "SYNCED" })
-            .where(eq(csvArchive.snapshotDate, stale.snapshotDate))
-            .catch((err: unknown) =>
-              log.warn({ err, date: stale.snapshotDate }, "[SponsorMonitorJob] Failed to mark reprocessed archive SYNCED")
-            );
+          // Marks the archive SYNCED in the same transaction as the changes.
+          await applyRegisterOnce(diff, stale.snapshotDate, archive.fingerprintedFilePath);
 
           log.info({ date: stale.snapshotDate, additions: diff.Additions.length, deletions: diff.Deletions.length, modifications: diff.Modifications.length },
             `[SponsorMonitorJob] Auto-reprocess complete for ${stale.snapshotDate}.`);
@@ -700,21 +692,17 @@ export async function runSponsorMonitorJob(
 
     cancellation.throwIfCancelled("state-machine");
     // ── Phase 3: State machine ─────────────────────────────────────────────────
-    // applyStateMachine handles all DB writes (canonical + sponsorChanges) internally.
+    // applyRegisterOnce handles all DB writes (canonical + sponsorChanges) atomically, once per day.
     // syncStatus is updated to SYNCED on success or FAILED on error so that the
     // ETL integrity check on the next run can detect incomplete state machine runs.
     log.info("[SponsorMonitorJob] Applying state machine…");
-    let smResult: Awaited<ReturnType<typeof applyStateMachine>>;
+    let smResult: Awaited<ReturnType<typeof applyRegisterOnce>>;
     try {
-      smResult = await applyStateMachine(diff, today, todayArchive.fingerprintedFilePath);
-      // Mark this archive as fully processed — visible to all server instances.
-      await db
-        .update(csvArchive)
-        .set({ syncStatus: "SYNCED" })
-        .where(eq(csvArchive.snapshotDate, today))
-        .catch((err: unknown) =>
-          log.warn({ err }, "[SponsorMonitorJob] Failed to mark archive SYNCED (non-fatal)")
-        );
+      // Also marks today's archive SYNCED, in the same transaction as the changes.
+      smResult = await applyRegisterOnce(diff, today, todayArchive.fingerprintedFilePath, {
+        // Start-up self-heal runs only when every sponsor is stuck as removed.
+        force: source === "startup-reconcile",
+      });
     } catch (smErr: unknown) {
       // Mark the archive as FAILED so the integrity check surfaces it clearly.
       await db
@@ -1132,12 +1120,16 @@ export async function checkMissedJobsAndCatchUp(
       .from(monitorJobRuns)
       .where(
         and(
-          inArray(monitorJobRuns.runDate, expectedDays),
+          gte(monitorJobRuns.runDate, expectedDays[expectedDays.length - 1]),
           eq(monitorJobRuns.status, "success"),
         ),
       );
 
     const successDates = new Set(successfulRuns.map((r) => r.runDate));
+    // Every run loads the latest register, so a success on or after a missed day covers it.
+    // Requiring a success on the missed day itself re-ran the whole job on every cold start
+    // for a week, because runs are always recorded under the current date.
+    const latestSuccess = [...successDates].sort().at(-1);
 
     // Find the most recent missed expected-publish day (expectedDays[0] =
     // today if applicable, newest first). Skip today if it's very early
@@ -1149,7 +1141,7 @@ export async function checkMissedJobsAndCatchUp(
 
     const missed = expectedDays.find((date) => {
       if (date === today && tooEarlyForToday) return false; // skip today before 00:35
-      return !successDates.has(date);
+      return latestSuccess === undefined || latestSuccess < date;
     });
 
     if (!missed) {

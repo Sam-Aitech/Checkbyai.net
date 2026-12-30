@@ -24,7 +24,7 @@
   <!-- Message -->
   <text x="80" y="290" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="76" font-weight="800" letter-spacing="-2" fill="#FFFFFF">UK sponsor licence</text>
   <text x="80" y="376" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="76" font-weight="800" letter-spacing="-2" fill="#FFFFFF">monitoring</text>
-  <text x="80" y="452" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="34" font-weight="500" fill="#C7D2FE">Alerts by WhatsApp, email and SMS when a licence changes.</text>
+  <text x="80" y="452" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="34" font-weight="500" fill="#C7D2FE">Alerts by email and text when a licence changes.</text>
   <text x="80" y="498" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="34" font-weight="500" fill="#C7D2FE">Plus AI-powered CoS verification.</text>
 
   <text x="80" y="582" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="600" fill="#34D399">checkbyai.net</text>

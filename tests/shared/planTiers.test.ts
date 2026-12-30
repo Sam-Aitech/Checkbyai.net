@@ -137,9 +137,10 @@ describe("isChannelAllowed", () => {
 
   // Regression guard: WhatsApp unlocks at Starter, not Pro — a UI copy bug
   // once told Starter subscribers they needed to upgrade to Pro for it.
-  test("starter tier allows whatsapp but not sms", () => {
+  // Text alerts joined every paid tier when WhatsApp was postponed (WHATSAPP_ALERTS_LIVE).
+  test("starter tier allows whatsapp and sms", () => {
     expect(isChannelAllowed("starter", "whatsapp")).toBe(true);
-    expect(isChannelAllowed("starter", "sms")).toBe(false);
+    expect(isChannelAllowed("starter", "sms")).toBe(true);
   });
 
   test("pro tier allows sms", () => {

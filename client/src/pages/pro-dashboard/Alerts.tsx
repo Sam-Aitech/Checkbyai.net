@@ -12,7 +12,7 @@ import { STALE_TIMES } from "@/lib/queryDefaults";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { isChannelAllowed, ALERT_TIMING_COPY, resolveTier } from "@shared/planTiers";
+import { isChannelAllowed, ALERT_TIMING_COPY, resolveTier, WHATSAPP_ALERTS_LIVE } from "@shared/planTiers";
 import { Shell, T, cardStyle } from "./index";
 import { useAccountSummary } from "./hooks/useAccountSummary";
 import { Switch } from "@/components/ui/switch";
@@ -252,9 +252,13 @@ function DeliveryChannelsSection() {
           {user?.email && <p style={{ fontSize: 12, color: T.muted, marginLeft: 25, marginTop: 4 }}>Alerts sent to {user.email}</p>}
         </div>
         <div style={{ borderTop: `1px solid ${T.border}` }} />
-        <PhoneField channel="whatsapp" label="WhatsApp Notifications" icon={MessageSquare} enabled={whatsappEnabled} onToggle={(v) => { setWhatsappEnabled(v); markDirty(); }} phoneNumber={whatsappNumber} onPhoneChange={(v) => { setWhatsappNumber(v); markDirty(); }} verified={prefs?.whatsappVerified ?? false} channelAllowed={isChannelAllowed(user?.subscriptionStatus, "whatsapp")} requiredPlan="Starter" />
-        <div style={{ borderTop: `1px solid ${T.border}` }} />
-        <PhoneField channel="sms" label="SMS Notifications" icon={Phone} enabled={smsEnabled} onToggle={(v) => { setSmsEnabled(v); markDirty(); }} phoneNumber={smsNumber} onPhoneChange={(v) => { setSmsNumber(v); markDirty(); }} verified={prefs?.smsVerified ?? false} channelAllowed={isChannelAllowed(user?.subscriptionStatus, "sms")} requiredPlan="Pro" />
+        {WHATSAPP_ALERTS_LIVE && (
+          <>
+            <PhoneField channel="whatsapp" label="WhatsApp Notifications" icon={MessageSquare} enabled={whatsappEnabled} onToggle={(v) => { setWhatsappEnabled(v); markDirty(); }} phoneNumber={whatsappNumber} onPhoneChange={(v) => { setWhatsappNumber(v); markDirty(); }} verified={prefs?.whatsappVerified ?? false} channelAllowed={isChannelAllowed(user?.subscriptionStatus, "whatsapp")} requiredPlan="Starter" />
+            <div style={{ borderTop: `1px solid ${T.border}` }} />
+          </>
+        )}
+        <PhoneField channel="sms" label="Text (SMS) Notifications" icon={Phone} enabled={smsEnabled} onToggle={(v) => { setSmsEnabled(v); markDirty(); }} phoneNumber={smsNumber} onPhoneChange={(v) => { setSmsNumber(v); markDirty(); }} verified={prefs?.smsVerified ?? false} channelAllowed={isChannelAllowed(user?.subscriptionStatus, "sms")} requiredPlan="Alert Pass" />
         <div style={{ borderTop: `1px solid ${T.border}` }} />
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <p style={{ fontSize: 12, color: T.muted }}>{dirty ? "You have unsaved changes" : "All changes saved"}</p>

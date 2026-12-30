@@ -17,6 +17,7 @@ import { runSponsorMonitorJob } from "../utils/sponsorMonitorJob";
 import { runJobAlertJob } from "../utils/jobAlertJob";
 import { seedEnrichmentQueue, runEnrichmentBatch } from "../utils/enrichmentWorker";
 import { processQueuedEngineEvents } from "../services/notificationEngine";
+import { runPaidAlerts } from "../services/paidAlerts";
 import { logger } from "../utils/logger";
 import { computeParityReport, getLatestProductionBaseline, runShadowSnapshot } from "../utils/shadowMode";
 import { getCutoverStatusSnapshot } from "../utils/scheduler";
@@ -878,6 +879,32 @@ export function registerOpsRoutes(app: Express): void {
     });
 
     return res.status(202).json({ message: "Job triggered.", date: today });
+  });
+
+  // POST /api/ops/cron-ping/alerts
+  //
+  // Sends the paid alerts that are due (server/services/paidAlerts.ts). Same CRON_SECRET check.
+  // The run finishes before the response, because Autoscale may pause the instance after it.
+  // Body {"dryRun": true} only reports recipient counts and change IDs. Safe to call repeatedly.
+  app.post("/api/ops/cron-ping/alerts", async (req: any, res) => {
+    const cronSecret = process.env.CRON_SECRET;
+    if (!cronSecret) return res.status(503).json({ message: "External cron not configured." });
+
+    const authHeader = String(req.headers["authorization"] ?? "");
+    const provided = Buffer.from(authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "");
+    const expected = Buffer.from(cronSecret);
+    if (provided.length !== expected.length || !crypto.timingSafeEqual(provided, expected)) {
+      log.warn({ ip: req.ip }, "[CronPingAlerts] Invalid or missing secret.");
+      return res.status(401).json({ message: "Unauthorized." });
+    }
+
+    try {
+      const result = await runPaidAlerts({ dryRun: req.body?.dryRun === true });
+      return res.status(result.status === "no_start_date" ? 503 : 200).json(result);
+    } catch (err) {
+      log.error({ err }, "[CronPingAlerts] Paid alerts run failed.");
+      return res.status(500).json({ message: "Paid alerts run failed." });
+    }
   });
 
   // GET /api/ops/cron-ping/health

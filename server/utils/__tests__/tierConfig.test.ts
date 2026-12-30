@@ -57,10 +57,10 @@ describe("isChannelAllowed", () => {
     expect(isChannelAllowed("free", "whatsapp")).toBe(false);
   });
 
-  it("starter: email and whatsapp allowed, sms blocked", () => {
+  it("starter: email, whatsapp and sms allowed", () => {
     expect(isChannelAllowed("starter", "email")).toBe(true);
     expect(isChannelAllowed("starter", "whatsapp")).toBe(true);
-    expect(isChannelAllowed("starter", "sms")).toBe(false);
+    expect(isChannelAllowed("starter", "sms")).toBe(true);
   });
 
   it("pro: all channels allowed", () => {

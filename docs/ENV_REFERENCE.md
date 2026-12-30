@@ -65,6 +65,8 @@ when `NODE_ENV=production` and any is missing):
 | Variable | Status | If missing |
 |---|---|---|
 | `CRON_SECRET` | Required for external cron (GH Actions) | `/api/ops/cron-ping` + `/api/ops/trigger` disable themselves |
+| `ALERTS_START_DATE` | Required to send paid alerts (e.g. `2027-01-04`) | No paid alert is sent, an error is logged and the workflow fails. Changes before this date are never sent |
+| `ALERTS_DRY_RUN` | Optional (`true`) | Unset means alerts are really sent. `true` only logs counts and change IDs |
 | `CRON_URL` | Required by the GH Actions workflow only | Workflow has no target to ping |
 | `CALLBACK_SIGNING_SECRET` | Required **only if** job requests use `callbackUrl` | Endpoint 400s (explicit check in `ops.ts`) |
 | `CALLBACK_MAX_ATTEMPTS` / `CALLBACK_RETRY_BASE_MS` / `CALLBACK_TIMEOUT_MS` | Optional (3 / 500 / 10000) | Defaults in `server/config/jobBudgets.ts` |

@@ -524,7 +524,7 @@ export default function SponsorDirectory() {
             Get alerted when any sponsor's licence changes
           </p>
           <p className="text-xs text-muted-foreground">
-            Revocations, downgrades, and new grants — delivered to your email, WhatsApp, or SMS.
+            Revocations, downgrades, and new grants — delivered to your email or text.
           </p>
           <Button asChild size="sm" className="mt-2"><Link href="/sponsor-monitor">
               <Zap className="w-4 h-4 mr-1.5" />

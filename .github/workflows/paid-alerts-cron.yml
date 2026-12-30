@@ -1,0 +1,58 @@
+name: Paid Alerts – Delivery
+
+# Sends the paid customer alerts that are due. Autoscale sleeps when idle, so the
+# in-process timer alone cannot be relied on. Repeating a run is safe: each alert is
+# claimed in Postgres before it is sent.
+#
+# 07:00 + 19:00 UTC: Pro, Unlimited, Enterprise. 08:00: Alert Pass. 18:00: Starter.
+# Daily, so a failed Friday evening send is retried within the 24-hour window in which
+# the email provider can still deduplicate it.
+#
+# Uses the same CRON_SECRET and CRON_URL secrets as sponsor-monitor-cron.yml.
+
+on:
+  schedule:
+    - cron: "2 7,8,18,19 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only report recipient counts and change IDs"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: paid-alerts
+  cancel-in-progress: false
+
+jobs:
+  send:
+    name: Send due paid alerts
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CRON_SECRET: ${{ secrets.CRON_SECRET }}
+      CRON_URL: ${{ secrets.CRON_URL }}
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+    steps:
+      - name: Send and check the result
+        run: |
+          set -u
+          if [ -z "$CRON_SECRET" ] || [ -z "$CRON_URL" ]; then
+            echo "CRON_SECRET or CRON_URL repository secret is missing."; exit 1
+          fi
+          # The endpoint answers only when the run has finished. Retries cover a cold start.
+          for attempt in 1 2 3; do
+            STATUS=$(curl --silent --output response.json --write-out "%{http_code}" --max-time 240 \
+              -X POST -H "Authorization: Bearer $CRON_SECRET" -H "Content-Type: application/json" \
+              --data "{\"dryRun\": ${DRY_RUN}}" "${CRON_URL%/}/api/ops/cron-ping/alerts") || STATUS=000
+            echo "Attempt $attempt: HTTP $STATUS"
+            [ "$STATUS" = "200" ] && break
+            [ "$attempt" -lt 3 ] && sleep 20
+          done
+          cat response.json 2>/dev/null || true; echo
+          [ "$STATUS" = "200" ] || { echo "Paid alerts did not run."; exit 1; }
+          jq -e '(.failed + .unknown) == 0' response.json > /dev/null \
+            || { echo "Some alerts were not delivered; failed emails are retried at the next slot."; exit 1; }

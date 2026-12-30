@@ -15,7 +15,7 @@ export interface AlertPlanData {
 
 const PASS_FEATURES = [
   "Monitor up to 3 employers — cover your employer, a backup and a previous sponsor",
-  "Email + WhatsApp alerts",
+  "Email + Text alerts",
   "Alert the morning after our nightly register check — act before problems escalate",
   "Auto-renews; cancel anytime in Account",
 ];
@@ -25,7 +25,7 @@ export const ALERT_PLANS_ANNUAL: AlertPlanData[] = [
     name: "Alert Pass (Yearly)",
     price: "£29.99",
     period: "/year",
-    description: "Best value: up to 3 employers · next-morning email and WhatsApp alerts · auto-renews yearly. Save £29.89 a year compared with paying monthly.",
+    description: "Best value: up to 3 employers · next-morning email and text alerts · auto-renews yearly. Save £29.89 a year compared with paying monthly.",
     packageType: "alert_pass_yearly",
     popular: true,
     features: PASS_FEATURES,
@@ -38,7 +38,7 @@ export const ALERT_PLANS_MONTHLY: AlertPlanData[] = [
     name: "Alert Pass (Monthly)",
     price: "£4.99",
     period: "/month",
-    description: "Up to 3 employers · next-morning email and WhatsApp alerts · auto-renews monthly. Yearly is £29.99.",
+    description: "Up to 3 employers · next-morning email and text alerts · auto-renews monthly. Yearly is £29.99.",
     packageType: "alert_pass_monthly",
     features: PASS_FEATURES,
     notIncluded: ["SMS notifications", "CoS verification checks"],
@@ -52,7 +52,7 @@ export const ALERT_PLANS_MONTHLY: AlertPlanData[] = [
     popular: true,
     features: [
       "Monitor up to 5 companies — protect main + backup employers",
-      "Email + WhatsApp + SMS",
+      "Email + Text",
       "Twice-daily alerts (07:00 & 19:00 UTC) — fastest warning before visa impact",
       "90-day change history — prove timing for visa records",
       "5 CoS verification checks per month — catch fake documents early",
@@ -76,7 +76,7 @@ const YEARLY_BILLING = "Renews yearly, cancel in Account";
 const MONTHLY_BILLING = "Renews monthly, cancel in Account";
 
 export const ALERT_PLAN_FACTS: Record<AlertPlanData["packageType"], AlertPlanFacts> = {
-  alert_pass_yearly: { companies: 3, schedule: ALERT_TIMING_COPY.alert_pass, channels: ["Email", "WhatsApp"], historyDays: 0, jobAlerts: false, cosChecksPerMonth: 0, billing: YEARLY_BILLING },
-  alert_pass_monthly: { companies: 3, schedule: ALERT_TIMING_COPY.alert_pass, channels: ["Email", "WhatsApp"], historyDays: 0, jobAlerts: false, cosChecksPerMonth: 0, billing: MONTHLY_BILLING },
-  notification_pro: { companies: 5, schedule: ALERT_TIMING_COPY.pro, channels: ["Email", "WhatsApp", "SMS"], historyDays: 90, jobAlerts: true, cosChecksPerMonth: 5, billing: MONTHLY_BILLING },
+  alert_pass_yearly: { companies: 3, schedule: ALERT_TIMING_COPY.alert_pass, channels: ["Email", "Text"], historyDays: 0, jobAlerts: false, cosChecksPerMonth: 0, billing: YEARLY_BILLING },
+  alert_pass_monthly: { companies: 3, schedule: ALERT_TIMING_COPY.alert_pass, channels: ["Email", "Text"], historyDays: 0, jobAlerts: false, cosChecksPerMonth: 0, billing: MONTHLY_BILLING },
+  notification_pro: { companies: 5, schedule: ALERT_TIMING_COPY.pro, channels: ["Email", "Text"], historyDays: 90, jobAlerts: true, cosChecksPerMonth: 5, billing: MONTHLY_BILLING },
 };

@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { Mail, MessageSquare, Smartphone, ShieldAlert } from "lucide-react";
+import { Mail, Smartphone, ShieldAlert } from "lucide-react";
 import { ALERT_TIMING_SHORT } from "@shared/planTiers";
 import { cn } from "@/lib/utils";
 
-type DigestChannel = "email" | "whatsapp" | "sms";
+type DigestChannel = "email" | "sms";
 
 interface ChannelPreview {
   id: DigestChannel;
@@ -28,29 +28,19 @@ const CHANNELS: readonly ChannelPreview[] = [
     guidance: "No longer listed on the Home Office worker register at 00:30 UTC check. Confirm current status on GOV.UK.",
   },
   {
-    id: "whatsapp",
-    label: "WhatsApp",
+    id: "sms",
+    label: "Text",
     tierBadge: "Alert Pass & Pro",
     schedule: ALERT_TIMING_SHORT.alert_pass,
-    header: "CheckByAI Watchlist Alert",
-    employer: "NORTHGATE HEALTHCARE GROUP LTD",
-    transition: "Status changed: Under review → Licence revoked",
-    guidance: "Detected in last night's GOV.UK register comparison. Open your watchlist to review route history.",
-  },
-  {
-    id: "sms",
-    label: "SMS Pro",
-    tierBadge: "Alert Pass Pro",
-    schedule: "07:00 & 19:00 UTC schedule",
-    header: "CheckByAI SMS · Priority Digest",
+    header: "CheckByAI text alert",
     employer: "NORTHGATE HEALTHCARE GROUP LTD",
     transition: "Register removal recorded (Skilled Worker)",
-    guidance: "90-day timestamped change log saved to your Pro account for immigration adviser records.",
+    guidance: "Detected in last night's GOV.UK register comparison. Open your watchlist to review route history.",
   },
 ];
 
 export default function AlertDigestPreview() {
-  const [channel, setChannel] = useState<DigestChannel>("whatsapp");
+  const [channel, setChannel] = useState<DigestChannel>("sms");
   const active = CHANNELS.find((c) => c.id === channel) ?? CHANNELS[0];
 
   return (
@@ -66,7 +56,7 @@ export default function AlertDigestPreview() {
       <div className="mt-3.5 flex flex-wrap gap-1.5" role="tablist" aria-label="Notification channel preview">
         {CHANNELS.map((item) => {
           const selected = item.id === channel;
-          const Icon = item.id === "email" ? Mail : item.id === "whatsapp" ? MessageSquare : Smartphone;
+          const Icon = item.id === "email" ? Mail : Smartphone;
           return (
             <button
               key={item.id}

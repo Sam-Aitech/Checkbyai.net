@@ -170,9 +170,11 @@ function normalizeCanonicalStatus(status: string | null | undefined): SponsorCan
     });
 }
 
+type DbConn = typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0];
+
 // ── Batch helper ──────────────────────────────────────────────────────────────
 
-async function batchedInsertChanges(changes: SponsorChange[], today: string): Promise<void> {
+async function batchedInsertChanges(conn: DbConn, changes: SponsorChange[], today: string): Promise<void> {
   if (!changes || changes.length === 0) return;
 
   for (let i = 0; i < changes.length; i += BATCH_SIZE) {
@@ -195,7 +197,7 @@ async function batchedInsertChanges(changes: SponsorChange[], today: string): Pr
       };
     });
 
-    const inserted = await db.insert(sponsorChanges)
+    const inserted = await conn.insert(sponsorChanges)
       .values(insertValues)
       .returning({ id: sponsorChanges.id, fingerprint: sponsorChanges.fingerprint, changeType: sponsorChanges.changeType });
 
@@ -225,7 +227,7 @@ async function sendReactivationEmail(toEmail: string, companyName: string): Prom
   }
 }
 
-async function notifyReactivationWatchers(companyNames: string[]): Promise<void> {
+export async function notifyReactivationWatchers(companyNames: string[]): Promise<void> {
   if (companyNames.length === 0) return;
   try {
     // Optimization for first run / massive diffs: if we have more than 10,000 candidates,
@@ -264,7 +266,15 @@ export async function applyStateMachine(
   diff: CsvDiffResult,
   today: string,
   todayFingerprintedCsvPath: string,
+  options: {
+    /** Transaction to write on, so status updates and change rows are saved together. */
+    conn?: DbConn;
+    /** Receives returning sponsors' names. A transactional caller defers the emails past commit. */
+    onReactivated?: (companyNames: string[]) => Promise<void>;
+  } = {},
 ): Promise<StateMachineResult> {
+  const conn = options.conn ?? db;
+  const onReactivated = options.onReactivated ?? notifyReactivationWatchers;
   const changes: SponsorChange[] = [];
   let addedCount = 0;
   let removedCount = 0;
@@ -287,7 +297,7 @@ export async function applyStateMachine(
     // Batch query to avoid huge IN clauses
     for (let i = 0; i < fpArray.length; i += 1000) {
       const chunk = fpArray.slice(i, i + 1000);
-      const rows = await db
+      const rows = await conn
         .select({
           id:               sponsorCanonical.id,
           fingerprint:      sponsorCanonical.fingerprint,
@@ -377,7 +387,7 @@ export async function applyStateMachine(
 
   // Bulk update modified records
   for (const upd of modUpdates) {
-    await db
+    await conn
       .update(sponsorCanonical)
       .set({
         currentName:      upd.currentName,
@@ -401,7 +411,7 @@ export async function applyStateMachine(
   // Detect first-run/seed: suppress NEW_LICENCE events only when canonical
   // is truly empty (< 1 000 rows). This prevents gap-recovery runs (canonical
   // already populated) from silently dropping real changes at the 100K threshold.
-  const canonicalCountResult = await db.execute(sql`
+  const canonicalCountResult = await conn.execute(sql`
     SELECT COUNT(*)::int AS cnt FROM sponsor_canonical WHERE status != 'REMOVED_REVOKED'
   `);
   const activeCanonicalRows = (canonicalCountResult.rows[0] as { cnt: number } | undefined)?.cnt ?? 0;
@@ -472,13 +482,13 @@ export async function applyStateMachine(
 
   // Batch insert new companies
   for (let i = 0; i < toInsertNew.length; i += BATCH_SIZE) {
-    await db.insert(sponsorCanonical).values(toInsertNew.slice(i, i + BATCH_SIZE)).onConflictDoNothing();
+    await conn.insert(sponsorCanonical).values(toInsertNew.slice(i, i + BATCH_SIZE)).onConflictDoNothing();
   }
 
   // Bulk reactivate
   if (toReactivate.length > 0) {
     for (let i = 0; i < toReactivate.length; i += BATCH_SIZE) {
-      await db
+      await conn
         .update(sponsorCanonical)
         .set({ status: "NEWLY_GRANTED", grantedAt: today, consecutiveMisses: 0, removedAt: null, lastSeen: today })
         .where(inArray(sponsorCanonical.fingerprint, toReactivate.slice(i, i + BATCH_SIZE)));
@@ -488,7 +498,7 @@ export async function applyStateMachine(
   // Bulk recover flickers
   if (toRecoverFlicker.length > 0) {
     for (let i = 0; i < toRecoverFlicker.length; i += BATCH_SIZE) {
-      await db
+      await conn
         .update(sponsorCanonical)
         .set({ status: "ACTIVE", consecutiveMisses: 0, lastSeen: today })
         .where(inArray(sponsorCanonical.fingerprint, toRecoverFlicker.slice(i, i + BATCH_SIZE)));
@@ -505,7 +515,7 @@ export async function applyStateMachine(
   // RE_ACTIVATED change is logged. notifyReactivationWatchers() emails every user
   // who has this company on their watchlist — this is the "Licence is back" alert
   // surfaced on the Sponsor Monitor page. Do not remove without updating that flow.
-  await notifyReactivationWatchers(reactivationCandidates);
+  await onReactivated(reactivationCandidates);
 
   // ── Phase C2: Self-heal sweep (presence-based resurrection) ───────────────
   // csvdiff only reports day-over-day deltas, so a sponsor wrongly stuck in
@@ -518,7 +528,7 @@ export async function applyStateMachine(
 
   if (todayFingerprintSet.size >= MIN_TRUSTWORTHY_FINGERPRINT_SET) {
     const handledThisRun = new Set([...toReactivate, ...toRecoverFlicker]);
-    const staleRows = await db
+    const staleRows = await conn
       .select({
         fingerprint: sponsorCanonical.fingerprint,
         currentName: sponsorCanonical.currentName,
@@ -540,7 +550,7 @@ export async function applyStateMachine(
 
       const fps = toResurrect.map((r) => r.fingerprint);
       for (let i = 0; i < fps.length; i += BATCH_SIZE) {
-        await db
+        await conn
           .update(sponsorCanonical)
           .set({ status: "ACTIVE", removedAt: null, consecutiveMisses: 0, lastSeen: today })
           .where(inArray(sponsorCanonical.fingerprint, fps.slice(i, i + BATCH_SIZE)));
@@ -617,7 +627,7 @@ export async function applyStateMachine(
   // (schema change, truncated CSV, empty fingerprint file) — abort loudly.
   const deletionImpact = toGracePeriod.length + toRemove.length;
   if (deletionImpact > 0 && process.env.SPONSOR_ALLOW_MASS_REMOVAL !== "1") {
-    const liveCountResult = await db.execute(sql`
+    const liveCountResult = await conn.execute(sql`
       SELECT COUNT(*)::int AS cnt FROM sponsor_canonical
       WHERE status IN ('ACTIVE', 'NEWLY_GRANTED', 'GRACE_PERIOD')
     `);
@@ -626,8 +636,7 @@ export async function applyStateMachine(
       const msg =
         `Mass-removal circuit breaker tripped: run wants to remove/grace ${deletionImpact.toLocaleString()} ` +
         `of ${liveCount.toLocaleString()} live sponsors (> ${MASS_REMOVAL_FRACTION * 100}%). ` +
-        `Aborting before any removals are applied (Phase C2 resurrections from earlier in this run, ` +
-        `if any, remain committed — they only ever set sponsors back to ACTIVE). ` +
+        `Aborting: nothing from this run is saved. ` +
         `Set SPONSOR_ALLOW_MASS_REMOVAL=1 to override deliberately.`;
       log.error({ deletionImpact, liveCount }, `[StateMachine] ${msg}`);
       await sendAdminAlert(
@@ -641,7 +650,7 @@ export async function applyStateMachine(
   // Bulk move to GRACE_PERIOD
   if (toGracePeriod.length > 0) {
     for (let i = 0; i < toGracePeriod.length; i += BATCH_SIZE) {
-      await db
+      await conn
         .update(sponsorCanonical)
         .set({ status: "GRACE_PERIOD", consecutiveMisses: 1 })
         .where(inArray(sponsorCanonical.fingerprint, toGracePeriod.slice(i, i + BATCH_SIZE)));
@@ -651,7 +660,7 @@ export async function applyStateMachine(
   // Bulk confirm removals
   if (toRemove.length > 0) {
     for (let i = 0; i < toRemove.length; i += BATCH_SIZE) {
-      await db
+      await conn
         .update(sponsorCanonical)
         .set({
           status:            "REMOVED_REVOKED",
@@ -676,7 +685,7 @@ export async function applyStateMachine(
   const processedInPhaseD = new Set([...toGracePeriod, ...toRemove]);
 
   const allGracePeriod = todayFingerprintSet.size >= MIN_TRUSTWORTHY_FINGERPRINT_SET
-    ? await db
+    ? await conn
         .select({
           fingerprint:  sponsorCanonical.fingerprint,
           currentName:  sponsorCanonical.currentName,
@@ -693,7 +702,7 @@ export async function applyStateMachine(
   if (toRemoveD2.length > 0) {
     for (let i = 0; i < toRemoveD2.length; i += BATCH_SIZE) {
       const chunk = toRemoveD2.slice(i, i + BATCH_SIZE);
-      await db
+      await conn
         .update(sponsorCanonical)
         .set({
           status:            "REMOVED_REVOKED",
@@ -719,7 +728,7 @@ export async function applyStateMachine(
   // ── Phase D3: Auto-Sweeper for Stranded GRACE_PERIOD records ───────────────
   // Catches stranded GRACE_PERIOD records with consecutiveMisses >= 2 or
   // lastSeen older than 2 days, regardless of todayFingerprintSet trust checks.
-  const strandedGracePeriod = await db
+  const strandedGracePeriod = await conn
     .select({
       fingerprint: sponsorCanonical.fingerprint,
       currentName: sponsorCanonical.currentName,
@@ -748,7 +757,7 @@ export async function applyStateMachine(
   if (autoSwept.length > 0) {
     for (let i = 0; i < autoSwept.length; i += BATCH_SIZE) {
       const chunk = autoSwept.slice(i, i + BATCH_SIZE);
-      await db
+      await conn
         .update(sponsorCanonical)
         .set({
           status: "REMOVED_REVOKED",
@@ -781,13 +790,13 @@ export async function applyStateMachine(
   // similarity.
   if (toGracePeriod.length > 0 && toInsertNew.length > 0) {
     // A merged pair is neither a new licence nor a pending removal.
-    const merged = await detectRenames(toGracePeriod, toInsertNew, canonicalMap, changes, today);
+    const merged = await detectRenames(conn, toGracePeriod, toInsertNew, canonicalMap, changes, today);
     addedCount -= merged;
     gracePeriodCount -= merged;
   }
 
   // ── Phase F: Promote NEWLY_GRANTED → ACTIVE ───────────────────────────────
-  const promoted = await db
+  const promoted = await conn
     .update(sponsorCanonical)
     .set({ status: "ACTIVE" })
     .where(
@@ -803,7 +812,7 @@ export async function applyStateMachine(
   // ── Phase G: Update lastSeen for all ACTIVE records ───────────────────────
   // By now, GRACE_PERIOD and REMOVED_REVOKED records have been moved.
   // All remaining ACTIVE records are present in today's CSV.
-  const updated = await db
+  const updated = await conn
     .update(sponsorCanonical)
     .set({ lastSeen: today, consecutiveMisses: 0 })
     .where(eq(sponsorCanonical.status, "ACTIVE"))
@@ -813,7 +822,7 @@ export async function applyStateMachine(
 
   // ── Persist change events ─────────────────────────────────────────────────
   if (changes.length > 0) {
-    await batchedInsertChanges(changes, today);
+    await batchedInsertChanges(conn, changes, today);
   }
 
   log.info(
@@ -839,6 +848,7 @@ type NewEntry = { fp: string; name: string; city: string; route: string; town: s
  * Returns false (nothing written, NEW_LICENCE kept) if the merge cannot apply.
  */
 async function mergeCanonical(
+  conn: DbConn,
   oldFP: string,
   existing: CanonicalRow,
   newEntry: NewEntry,
@@ -851,7 +861,7 @@ async function mergeCanonical(
   }
 
   try {
-    await db.transaction(async (tx) => {
+    await conn.transaction(async (tx) => {
       const mergedRows = await tx
         .update(sponsorCanonical)
         .set({
@@ -905,11 +915,12 @@ const nameKey = (name: string): string => name.trim().toLowerCase();
  * Merging those could hide a real revocation, so they are left alone.
  */
 async function namesWithOtherLiveSites(
+  conn: DbConn,
   names: string[],
   involvedFPs: Set<string>,
 ): Promise<Set<string>> {
   if (names.length === 0) return new Set();
-  const rows = await db
+  const rows = await conn
     .select({
       fingerprint: sponsorCanonical.fingerprint,
       currentName: sponsorCanonical.currentName,
@@ -929,6 +940,7 @@ async function namesWithOtherLiveSites(
 }
 
 async function detectRenames(
+  conn: DbConn,
   gracePeriodFPs: string[],
   newInserts: typeof sponsorCanonical.$inferInsert[],
   canonicalMap: Map<string, CanonicalRow>,
@@ -959,6 +971,7 @@ async function detectRenames(
   );
   const involvedFPs = new Set([...gracePeriodFPs, ...newEntries.map((e) => e.fp)]);
   const multiSite = await namesWithOtherLiveSites(
+    conn,
     [...new Set(candidatePairs.map((p) => nameKey(canonicalMap.get(p.oldFp)?.currentName ?? "")))].filter(Boolean),
     involvedFPs,
   );
@@ -975,7 +988,7 @@ async function detectRenames(
       );
       continue;
     }
-    if (!(await mergeCanonical(oldFp, existing, newEntry, changes, today))) continue;
+    if (!(await mergeCanonical(conn, oldFp, existing, newEntry, changes, today))) continue;
     relocated++;
 
     // Town moves are silent; a route change is still news to watchers.
@@ -1022,7 +1035,7 @@ async function detectRenames(
       const threshold = nameAdjustedThreshold(normalizedExisting, normalizedCandidate);
 
       if (sim >= threshold) {
-        if (!(await mergeCanonical(oldFP, existing, candidate, changes, today))) break;
+        if (!(await mergeCanonical(conn, oldFP, existing, candidate, changes, today))) break;
         changes.push({
           organisationName: candidate.name,
           changeType:       "NAME_CHANGE",

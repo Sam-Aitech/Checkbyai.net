@@ -445,7 +445,7 @@ function UpsellCard({ plan }: { plan: string }) {
           {[
             "Monitor up to 5 companies",
             ALERT_TIMING_SHORT.pro,
-            "WhatsApp + SMS notifications",
+            "Text (SMS) notifications",
             "5 CoS checks per month",
             "Enriched company intelligence",
           ].map((f) => (

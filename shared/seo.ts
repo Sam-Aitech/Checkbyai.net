@@ -19,7 +19,7 @@ export const SITE_SAME_AS = [
 
 export const HOME_TITLE = `${SITE_NAME} | UK Sponsor Licence Alerts`;
 export const HOME_DESCRIPTION =
-  "CheckByAI provides UK sponsor licence monitoring and alerts by email, WhatsApp and SMS when an employer's licence status changes.";
+  "CheckByAI provides UK sponsor licence monitoring and alerts by email and text message when an employer's licence status changes.";
 
 /** `{Page name} | CheckByAI`. Idempotent, so the brand is never doubled. */
 export function withBrand(pageName: string): string {

@@ -11,6 +11,7 @@ Phase 5 runbooks for each critical background job. Each runbook includes the sev
 | [enrichmentSeed](enrichmentSeed.md) | Daily 02:00 UTC | Stale > 26 h | Stale > 72 h |
 | [enrichmentBatch](enrichmentBatch.md) | Hourly :15 | Stale > 75 min | Stale > 6 h |
 | [notificationDrain](notificationDrain.md) | Hourly :00 | Stale > 75 min | Stale > 6 h |
+| [paidAlerts](paidAlerts.md) | Daily 07:02, 08:02, 18:02, 19:02 UTC | Workflow run is red | — |
 
 ## Incident Severity Reference
 

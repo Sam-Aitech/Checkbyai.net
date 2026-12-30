@@ -63,7 +63,8 @@ async function autoCreateWatchFromPayment(userId: string, companyName: string): 
     if (existing.length > 0) {
       if (!existing[0].isActive) {
         await db.update(companyWatches)
-          .set({ isActive: true })
+          // A fresh start date: changes from while it was inactive must not be alerted.
+          .set({ isActive: true, createdAt: new Date() })
           .where(eq(companyWatches.id, existing[0].id));
         logger.info({ userId, companyName: trimmed }, '[AutoWatch] Reactivated existing watch after payment');
         return { created: true, reason: 'reactivated' };
@@ -376,8 +377,8 @@ const PURCHASE_META: Record<string, PurchaseMeta> = {
   cos_check: { label: 'COS Check Subscription', includes: ['CoS checks included'], portal: '/verify' },
   notification_starter: { label: 'Notification Engine Starter', includes: ['2 companies on your watch list', 'Same-day alerts'], portal: '/sponsor-monitor', auditStatus: 'starter', auditReason: 'Checkout: Sponsor Monitor Starter' },
   notification_pro: { label: 'Notification Engine Pro', includes: ['5 CoS checks per month', '5 companies on your watch list', 'Twice-daily alerts (07:00 and 19:00 UTC)'], portal: '/sponsor-monitor', auditStatus: 'pro', auditReason: 'Checkout: Sponsor Monitor Pro' },
-  alert_pass_monthly: { label: 'Alert Pass (Monthly)', includes: ['Up to 3 employers on your watch list', 'Email and WhatsApp alerts the morning after the nightly register check', 'Monthly subscription, auto-renews; cancel anytime'], portal: '/sponsor-monitor', auditStatus: 'alert_pass', auditReason: 'Checkout: Alert Pass Monthly' },
-  alert_pass_yearly: { label: 'Alert Pass (Yearly)', includes: ['Up to 3 employers on your watch list', 'Email and WhatsApp alerts the morning after the nightly register check', 'Yearly subscription, auto-renews; cancel anytime'], portal: '/sponsor-monitor', auditStatus: 'alert_pass', auditReason: 'Checkout: Alert Pass Yearly' },
+  alert_pass_monthly: { label: 'Alert Pass (Monthly)', includes: ['Up to 3 employers on your watch list', 'Email and text alerts the morning after the nightly register check', 'Monthly subscription, auto-renews; cancel anytime'], portal: '/sponsor-monitor', auditStatus: 'alert_pass', auditReason: 'Checkout: Alert Pass Monthly' },
+  alert_pass_yearly: { label: 'Alert Pass (Yearly)', includes: ['Up to 3 employers on your watch list', 'Email and text alerts the morning after the nightly register check', 'Yearly subscription, auto-renews; cancel anytime'], portal: '/sponsor-monitor', auditStatus: 'alert_pass', auditReason: 'Checkout: Alert Pass Yearly' },
   alert_annual: { label: 'Alert Pass (Annual)', includes: ['1 company on your watch list for a year', 'Same-day alerts'], portal: '/sponsor-monitor', auditStatus: 'starter', auditReason: 'Checkout: Alert Pass Annual' },
   alert_annual_pro: { label: 'Alert Pass Pro (Annual)', includes: ['5 companies on your watch list for a year', 'Twice-daily alerts (07:00 and 19:00 UTC)'], portal: '/sponsor-monitor', auditStatus: 'pro', auditReason: 'Checkout: Alert Pass Pro Annual' },
 };

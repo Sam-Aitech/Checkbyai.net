@@ -12,7 +12,7 @@ never had a corresponding migration (`sponsor_canonical`, `job_locks`,
 
 ## Fresh environment (new DB)
 
-`npm run db:migrate` applies journal entries `0000` + `0024`–`0036` in order.
+`npm run db:migrate` applies journal entries `0000` + `0024`–`0037` in order.
 All journaled migrations are idempotent (`IF NOT EXISTS` / `IF EXISTS` /
 `DO … EXCEPTION WHEN duplicate_*`), so re-running is always safe.
 

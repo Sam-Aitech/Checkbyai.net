@@ -7,7 +7,7 @@ import { isAuthenticated } from "../auth";
 import { notificationPrefsLimiter, phoneOtpLimiter } from "../middleware/rateLimiter";
 import { encryptPhone, decryptPhone } from "../utils/phoneCrypto";
 import { sendSMS, sendWhatsApp } from "../services/messaging";
-import { isChannelAllowed, getTierConfig } from "../utils/tierConfig";
+import { isChannelAllowed, getTierConfig, WHATSAPP_ALERTS_LIVE } from "../utils/tierConfig";
 import { storage } from "../storage";
 import crypto from "crypto";
 import * as phoneOtpStore from "../utils/phoneOtpStore";
@@ -141,10 +141,10 @@ export function registerNotificationRoutes(app: Express): void {
 
     const userPlan = req.user.subscriptionStatus || "free";
     if (whatsapp_enabled && !isChannelAllowed(userPlan, "whatsapp")) {
-      throw new ApiError(403, "WhatsApp notifications are available on Pro plan and above. Please upgrade to enable this channel.");
+      throw new ApiError(403, "WhatsApp notifications are available on paid plans. Please upgrade to enable this channel.");
     }
     if (sms_enabled && !isChannelAllowed(userPlan, "sms")) {
-      throw new ApiError(403, "SMS notifications are available on Unlimited plan and above. Please upgrade to enable this channel.");
+      throw new ApiError(403, "Text notifications are available on paid plans. Please upgrade to enable this channel.");
     }
     if (webhook_enabled && !getTierConfig(userPlan).webhooks) {
       throw new ApiError(403, "Webhook notifications are available on Enterprise plan only. Please upgrade to enable this channel.");
@@ -156,8 +156,13 @@ export function registerNotificationRoutes(app: Express): void {
       .where(eq(notificationPreferences.userId, userId))
       .limit(1);
 
+    const storedNumbers = {
+      whatsapp: existing[0]?.whatsappNumber ? decryptPhone(existing[0].whatsappNumber) : null,
+      sms: existing[0]?.smsNumber ? decryptPhone(existing[0].smsNumber) : null,
+    };
+
     if (whatsapp_enabled) {
-      const storedNumber = existing.length > 0 && existing[0].whatsappNumber ? decryptPhone(existing[0].whatsappNumber) : null;
+      const storedNumber = storedNumbers.whatsapp;
       const isVerified = existing.length > 0 && existing[0].whatsappVerified && storedNumber === whatsapp_number;
       if (!isVerified) {
         throw new ApiError(400, "Please verify your WhatsApp number before enabling WhatsApp notifications.");
@@ -165,7 +170,7 @@ export function registerNotificationRoutes(app: Express): void {
     }
 
     if (sms_enabled) {
-      const storedNumber = existing.length > 0 && existing[0].smsNumber ? decryptPhone(existing[0].smsNumber) : null;
+      const storedNumber = storedNumbers.sms;
       const isVerified = existing.length > 0 && existing[0].smsVerified && storedNumber === sms_number;
       if (!isVerified) {
         throw new ApiError(400, "Please verify your SMS number before enabling SMS notifications.");
@@ -178,6 +183,9 @@ export function registerNotificationRoutes(app: Express): void {
       email: req.user.email || null,
       whatsappNumber: whatsapp_number ? encryptPhone(whatsapp_number) : null,
       smsNumber: sms_number ? encryptPhone(sms_number) : null,
+      // Verification belongs to one number: changing it must not carry the flag over.
+      whatsappVerified: Boolean(whatsapp_number && existing[0]?.whatsappVerified && storedNumbers.whatsapp === whatsapp_number),
+      smsVerified: Boolean(sms_number && existing[0]?.smsVerified && storedNumbers.sms === sms_number),
       smsEnabled: sms_enabled ?? false,
       whatsappEnabled: whatsapp_enabled ?? false,
       webhookEnabled: webhook_enabled ?? false,
@@ -192,6 +200,17 @@ export function registerNotificationRoutes(app: Express): void {
         .where(eq(notificationPreferences.userId, userId));
     } else {
       await db.insert(notificationPreferences).values(values);
+    }
+
+    // Per-event texts default to off, so switching the channel on would otherwise send nothing.
+    // Events the customer has not activated (such as rating upgrades) stay off.
+    if (sms_enabled && !existing[0]?.smsEnabled) {
+      const eventPrefs = await storage.getUserNotifPrefs(userId);
+      await storage.updateUserNotifPrefs(userId, Object.fromEntries(
+        Object.entries(eventPrefs)
+          .filter(([, pref]) => pref.enabled)
+          .map(([event]) => [event, { channels: { sms: true } }]),
+      ));
     }
 
     success(res, { message: "Notification preferences updated." });
@@ -270,11 +289,13 @@ export function registerNotificationRoutes(app: Express): void {
     if (!channel || !['whatsapp', 'sms'].includes(channel)) {
       throw new ApiError(400, "Channel must be 'whatsapp' or 'sms'.");
     }
+    if (channel === "whatsapp" && !WHATSAPP_ALERTS_LIVE) {
+      throw new ApiError(400, "WhatsApp alerts are not available yet. Please use email or text alerts.");
+    }
 
     const userPlan = req.user.subscriptionStatus || "free";
     if (!isChannelAllowed(userPlan, channel as "whatsapp" | "sms")) {
-      const minPlan = channel === 'whatsapp' ? 'Pro' : 'Unlimited';
-      throw new ApiError(403, `${channel === 'whatsapp' ? 'WhatsApp' : 'SMS'} notifications require ${minPlan} plan or above.`);
+      throw new ApiError(403, `${channel === 'whatsapp' ? 'WhatsApp' : 'Text'} notifications are available on paid plans.`);
     }
 
     const rateCount = await phoneOtpStore.getRateCount(req.user.id, channel);

@@ -1060,6 +1060,7 @@ Format your response in clear, professional markdown.`;
           previousValue: previousValue || null,
           newValue: newValue || null,
           snapshotDate: today,
+          isTest: true, // keeps it out of public pages and the paid alert sender
         })
         .returning();
 
@@ -2600,8 +2601,8 @@ Format your response in clear, professional markdown.`;
       };
       const planFeatures: Record<string, string> = {
         free: 'No company watches or notifications.',
-        starter: 'A legacy plan that is no longer sold. 2 company watches · Email & WhatsApp notifications.',
-        pro: '5 company watches · Twice-daily alerts · Email, WhatsApp & SMS · Enriched intelligence.',
+        starter: 'A legacy plan that is no longer sold. 2 company watches · Email & text notifications.',
+        pro: '5 company watches · Twice-daily alerts · Email & text · Enriched intelligence.',
       };
 
       if (updatedUser.email && await isEmailConfigured()) {

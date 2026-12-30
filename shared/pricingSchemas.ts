@@ -8,7 +8,7 @@ export function buildAlertPricingSchema(plans: AlertPlanInput[]) {
     buildFaqSchema([
       {
         question: "What is the difference between Alert Pass and Alert Pass Pro?",
-        answer: "Alert Pass (£29.99/year or £4.99/month) monitors up to 3 employers with email and WhatsApp alerts the morning after our nightly register check. Alert Pass Pro (Monthly) (£49.99/mo) monitors up to 5 companies with alerts delivered twice daily at 07:00 and 19:00 UTC via email, WhatsApp, and SMS, plus 5 CoS verification checks per month. A free weekly Friday summary is also available and can be up to 7 days behind.",
+        answer: "Alert Pass (£29.99/year or £4.99/month) monitors up to 3 employers with email and text alerts the morning after our nightly register check. Alert Pass Pro (Monthly) (£49.99/mo) monitors up to 5 companies with alerts delivered twice daily at 07:00 and 19:00 UTC via email and text, plus 5 CoS verification checks per month. A free weekly Friday summary is also available and can be up to 7 days behind.",
       },
       {
         question: "Can I cancel my subscription anytime?",
@@ -16,7 +16,7 @@ export function buildAlertPricingSchema(plans: AlertPlanInput[]) {
       },
       {
         question: "How are alerts delivered?",
-        answer: "Alert Pass subscribers receive alerts via email and WhatsApp the morning after the nightly register check. Alert Pass Pro (Monthly) subscribers receive alerts via email, WhatsApp, and SMS twice daily at 07:00 and 19:00 UTC. Free watchers receive a weekly Friday summary only.",
+        answer: "Alert Pass subscribers receive alerts via email and text the morning after the nightly register check. Alert Pass Pro (Monthly) subscribers receive alerts via email and text twice daily at 07:00 and 19:00 UTC. Free watchers receive a weekly Friday summary only.",
       },
     ]),
   ]);

@@ -246,11 +246,11 @@ export default function Pricing() {
     <PageLayout darkNav>
       <SEOHead
         title="Protect Your Visa | Sponsor Licence Alerts from £29.99/year | CheckByAI"
-        description="Never be blindsided by a sponsor licence revocation. Get next-morning WhatsApp and email alerts. Alert Pass £29.99/year or £4.99/month (3 employers), Alert Pass Pro £49.99/mo (5 companies, SMS + twice-daily alerts). Free weekly Friday summary also available."
+        description="Never be blindsided by a sponsor licence revocation. Get next-morning email and text alerts. Alert Pass £29.99/year or £4.99/month (3 employers), Alert Pass Pro £49.99/mo (5 companies, twice-daily alerts). Free weekly Friday summary also available."
         canonicalUrl="https://checkbyai.net/pricing"
         ogTitle="Protect Your Visa | Sponsor Alerts from £29.99/year"
         ogDescription="Get alerted when your employer's sponsor licence changes. Don't risk your visa status."
-        keywords="sponsor licence alerts pricing, UK visa monitoring subscription, sponsor revocation alert plans, WhatsApp sponsor alerts"
+        keywords="sponsor licence alerts pricing, UK visa monitoring subscription, sponsor revocation alert plans, sponsor text alerts"
         breadcrumbs={[
           { name: "Home", url: "https://checkbyai.net/" },
           { name: "Pricing", url: "https://checkbyai.net/pricing" }

@@ -335,7 +335,7 @@ export default function SponsorChanges() {
             <div>
               <h2 className="type-h3 text-foreground">Watch a specific UK sponsor</h2>
               <p className="mt-1 text-sm text-muted-foreground">
-                Receive an email, WhatsApp, or SMS digest when an employer on your watchlist changes status.
+                Receive an email or text digest when an employer on your watchlist changes status.
               </p>
             </div>
             <Button asChild>

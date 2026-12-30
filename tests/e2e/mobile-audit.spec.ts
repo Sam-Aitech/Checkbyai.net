@@ -125,12 +125,12 @@ for (const viewport of MOBILE_VIEWPORTS) {
       await page.goto("/sponsor-monitor");
       await page.waitForLoadState("load");
 
-      const phone = page.locator("#whatsapp-phone");
+      const phone = page.locator("#sms-phone");
       await phone.scrollIntoViewIfNeeded();
       await phone.fill("+447700900000");
       await page.getByRole("button", { name: /^Verify$/ }).first().click();
 
-      const otp = page.locator("#whatsapp-otp");
+      const otp = page.locator("#sms-otp");
       await expect(otp).toBeVisible();
 
       expect(await fieldsUnder16px(page), "fields that trigger iOS zoom").toEqual([]);

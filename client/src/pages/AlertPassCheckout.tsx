@@ -61,11 +61,11 @@ export default function AlertPassCheckout() {
 
   return (
     <PageLayout>
-      <SEOHead title="Alert Pass | CheckByAI" description="Next-morning email and WhatsApp alerts for up to 3 employers. £29.99/year or £4.99/month." canonicalUrl="https://checkbyai.net/alert-pass/checkout" />
+      <SEOHead title="Alert Pass | CheckByAI" description="Next-morning email and text alerts for up to 3 employers. £29.99/year or £4.99/month." canonicalUrl="https://checkbyai.net/alert-pass/checkout" />
       <div className="container mx-auto px-4 py-12 max-w-lg">
         <h1 className="type-h1 mb-2">Alert Pass</h1>
         <p className="text-muted-foreground mb-6">
-          Next-morning email and WhatsApp alerts{company ? <> for <strong>{company}</strong> and</> : " for"} up to 3 employers. Alerts go out the morning after our nightly register check.
+          Next-morning email and text alerts{company ? <> for <strong>{company}</strong> and</> : " for"} up to 3 employers. Alerts go out the morning after our nightly register check.
         </p>
         <div role="group" aria-label="Billing period" className="inline-flex gap-1 bg-muted rounded-lg p-1 mb-4">
           {(["yearly", "monthly"] as const).map((c) => (
@@ -81,7 +81,7 @@ export default function AlertPassCheckout() {
           {cycle === "yearly" && <p className="text-sm text-primary font-semibold mt-1">Save £29.89 a year compared with paying monthly</p>}
           <ul className="text-sm mt-3 space-y-1 list-disc pl-5">
             <li>Up to 3 employers</li>
-            <li>Email and WhatsApp alerts</li>
+            <li>Email and text alerts</li>
             <li>Auto-renews; cancel anytime in Account</li>
           </ul>
         </div>

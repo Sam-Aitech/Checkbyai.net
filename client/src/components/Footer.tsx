@@ -19,7 +19,7 @@ export default function Footer() {
           <div className="md:col-span-2">
             <BrandLogo variant="dark" size="lg" className="mb-6" />
             <p className="mb-8 max-w-md text-sm leading-relaxed text-surface-inverse-muted">
-              Independent monitoring of the UK sponsor licence register, with email, WhatsApp and SMS digests when a sponsor's licence
+              Independent monitoring of the UK sponsor licence register, with email and text message digests when a sponsor's licence
               changes. Plus a document check for Certificates of Sponsorship.
             </p>
             <a

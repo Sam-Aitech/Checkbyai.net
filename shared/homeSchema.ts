@@ -14,7 +14,7 @@ export function buildHomeSchema() {
       description: HOME_DESCRIPTION,
       featureList: [
         "Sponsor licence status monitoring",
-        "Email, WhatsApp and SMS alerts",
+        "Email and text alerts",
         "Same-day and twice-daily alert tiers",
         "Sponsor change history",
         "Sponsored job opportunity alerts (Alert Pass Pro)",

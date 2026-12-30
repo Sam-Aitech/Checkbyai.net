@@ -235,7 +235,7 @@ function OverviewContent() {
             )}
             <a href="/pro-dashboard/alerts" style={{ ...cardStyle, display: "flex", alignItems: "center", gap: 12, padding: 14, textDecoration: "none" }}>
               <div style={{ background: `linear-gradient(135deg,${T.amber},#F97316)`, borderRadius: 10, padding: 9, flexShrink: 0 }}><Bell className="w-4 h-4 text-white" /></div>
-              <div style={{ flex: 1, minWidth: 0 }}><p style={{ fontSize: 13, fontWeight: 700, color: T.text }}>Configure Alerts</p><p style={{ fontSize: 12, color: T.muted }}>Email · SMS · WhatsApp</p></div>
+              <div style={{ flex: 1, minWidth: 0 }}><p style={{ fontSize: 13, fontWeight: 700, color: T.text }}>Configure Alerts</p><p style={{ fontSize: 12, color: T.muted }}>Email · Text</p></div>
               <ChevronRight style={{ width: 14, height: 14, color: T.muted, flexShrink: 0 }} />
             </a>
           </div>
