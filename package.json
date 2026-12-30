@@ -21,6 +21,7 @@
     "check:binaries": "tsx -e \"import('./server/utils/binaryRunner.ts').then(m => m.checkBinaryHealth()).then(r => console.log(JSON.stringify(r, null, 2)))\"",
     "start:with-migrate": "npm run db:seed-history && npm run db:migrate && NODE_ENV=production node --import ./dist/instrument.js dist/index.js",
     "audit": "audit-ci --config audit-ci.jsonc",
+    "audit:all": "tsx scripts/audit-dependencies.ts",
     "test:e2e": "playwright test",
     "test:e2e:mobile": "playwright test -c playwright.mobile.config.ts",
     "playwright:install": "playwright install chromium"

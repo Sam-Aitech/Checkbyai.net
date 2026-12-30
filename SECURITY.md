@@ -127,13 +127,14 @@ We will not take legal action against researchers who:
 - High/critical CVEs are patched within 48 hours of disclosure
 - Security-related updates are applied independently of feature releases
 
-### CI Dependency Audit Gate (`audit-ci`)
+### CI Dependency Audit Gate
 
-- CI runs `npm run audit` (backed by `audit-ci`) as a required step of the `verify` job, before tests and build.
-- The gate fails on **high** and **critical** npm vulnerabilities.
+- CI runs `npm run audit:all` as a required step of the `verify` job, before tests and build. It checks npm packages with `audit-ci`, and every Python package in `uv.lock` against GitHub's advisory database.
+- The gate fails on **high** and **critical** vulnerabilities in either. It also fails when an audit cannot run, and says so instead of reporting a vulnerability.
+- The Python audit has no allowlist. A high advisory without a fix needs an override, a replacement package, or a reviewed change to the gate.
 - Low/moderate findings are visible in audit output but do not fail the workflow.
 - No allowlist entries are active. `GHSA-mrhx-c7xc-m3w5` (zod before 4.6.6) was resolved on 2026-12-13 by removing Firecrawl, the only dependency that pulled in a vulnerable zod 3 copy. No zod override remains.
-- Temporary exceptions must be tracked in `audit-ci.jsonc` allowlist entries with:
+- Temporary npm exceptions must be tracked in `audit-ci.jsonc` allowlist entries with:
   - CVE reference
   - explicit business/risk acceptance reason
   - review date within 90 days

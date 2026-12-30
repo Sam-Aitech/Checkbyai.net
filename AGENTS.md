@@ -49,7 +49,8 @@ Other common tasks:
 npm run dev           # Vite + Express dev server
 npm run build         # client build + esbuild server bundle
 npm run test:run      # vitest (CI name for npx vitest run)
-npm run audit         # audit-ci (high/critical fail the gate)
+npm run audit         # audit-ci, npm only (high/critical fail the gate)
+npm run audit:all     # npm and Python (uv.lock), the gate CI runs
 npm run db:seed-history && npm run db:migrate   # prod cutover: record drift, apply rest
 ```
 
@@ -62,7 +63,7 @@ uv run uvicorn main:app --port 8000        # run from backend/ (flat imports)
 python backend/benchmark_verifier.py       # engine benchmark (via uv run)
 ```
 
-CI (`.github/workflows/ci.yml`): `verify` job (lint, typecheck, audit-ci,
+CI (`.github/workflows/ci.yml`): `verify` job (lint, typecheck, npm and Python audit,
 node tests with blocking coverage thresholds, E2E when configured, build, then the Python sidecar
 tests), plus a `mobile-audit` job in parallel. SonarCloud analyzes PRs through Automatic Analysis on
 SonarCloud, not in CI. Mobile audit runs against a production build in CI.

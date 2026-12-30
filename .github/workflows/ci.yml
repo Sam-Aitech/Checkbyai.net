@@ -64,50 +64,28 @@ jobs:
       - name: TypeScript type check
         run: npm run check
 
-      - name: Run audit-ci
+      # npm (audit-ci) and Python (uv.lock against GitHub's advisory database). Exit 1 means
+      # vulnerable, exit 2 means an audit could not run. Both block.
+      - name: Audit dependencies
         id: audit
-        shell: bash
-        run: |
-          set +e
-          npm run audit 2>&1 | tee audit-output.txt
-          EXIT_CODE=${PIPESTATUS[0]}
-          echo "exit_code=$EXIT_CODE" >> "$GITHUB_OUTPUT"
-          grep -Eo 'CVE-[0-9]{4}-[0-9]+|GHSA-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}' audit-output.txt | sort -u > failing-cves.txt || true
-          exit 0
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: npm run audit:all -- audit-report.md
 
-      - name: Comment failing CVEs on PR
-        if: ${{ github.event_name == 'pull_request' && steps.audit.outputs.exit_code != '0' }}
+      - name: Comment audit report on PR
+        if: ${{ failure() && steps.audit.outcome == 'failure' && github.event_name == 'pull_request' }}
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9
         with:
           script: |
             const fs = require('fs');
-            const cveFile = 'failing-cves.txt';
-            const cves = fs.existsSync(cveFile)
-              ? fs.readFileSync(cveFile, 'utf8').split('\n').map(s => s.trim()).filter(Boolean)
-              : [];
-            const lines = cves.length > 0
-              ? cves.map(cve => `- ${cve}`)
-              : ['- Unable to parse CVE/GHSA IDs from audit output. Check CI logs for details.'];
-            const body = [
-              '## Dependency audit failed',
-              '',
-              'audit-ci detected high/critical vulnerabilities.',
-              '',
-              '### Failing CVEs / advisories',
-              ...lines
-            ].join('\n');
             await github.rest.issues.createComment({
               owner: context.repo.owner,
               repo: context.repo.repo,
               issue_number: context.issue.number,
-              body
+              body: fs.existsSync('audit-report.md')
+                ? fs.readFileSync('audit-report.md', 'utf8')
+                : '## Dependency audit\n\nThe audit script failed before it wrote a report. See the CI log.'
             });
-
-      - name: Fail job on high/critical vulnerabilities
-        if: ${{ steps.audit.outputs.exit_code != '0' }}
-        run: |
-          echo "audit-ci failed: high/critical vulnerabilities detected."
-          exit 1
 
       # One blocking test pass with coverage. Thresholds live in vitest.config.ts and only ratchet up.
       - name: Run tests with coverage
