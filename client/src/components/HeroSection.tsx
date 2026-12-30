@@ -35,7 +35,8 @@ import {
 } from "@/lib/parallaxStageMath";
 import { formatGroupedRevocationMeta, groupRecentRevocations, type RawRevokedEntry } from "@/lib/recentRevocations";
 import { formatRunDate } from "@/lib/registerDates";
-import { clientSearch, normaliseIndex, toSponsorSlug, type IndexEntry, type SponsorSearchResult } from "@/lib/sponsorSearch";
+import { createSearchIndexStore } from "@/lib/searchIndexStore";
+import { clientSearch, toSponsorSlug, type SponsorSearchResult } from "@/lib/sponsorSearch";
 import { STALE_TIMES } from "@/lib/queryDefaults";
 import { cn } from "@/lib/utils";
 
@@ -64,22 +65,7 @@ interface LatestChange {
 }
 
 // The search index is cached at module level: one fetch per session, shared across re-renders.
-let searchIndex: IndexEntry[] | null = null;
-let indexFetching = false;
-
-function preloadSearchIndex(): void {
-  if (searchIndex !== null || indexFetching) return;
-  indexFetching = true;
-  fetch("/api/sponsors/search-index.json")
-    .then((res) => res.json())
-    .then((payload) => {
-      searchIndex = normaliseIndex(payload);
-    })
-    .catch(() => {})
-    .finally(() => {
-      indexFetching = false;
-    });
-}
+const searchIndexStore = createSearchIndexStore(() => fetch("/api/sponsors/search-index.json"));
 
 const monitorHref = (name: string) => `/sponsor-monitor?q=${encodeURIComponent(name)}&alert=1`;
 const trimFeatureTail = (feature: string) => feature.split(/\s+\u2014\s+/)[0];
@@ -206,6 +192,7 @@ export default function HeroSection() {
   const debounce = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [query, setQuery] = useState("");
+  const [searchIndex, setSearchIndex] = useState(searchIndexStore.current);
   const [searchState, dispatch] = useReducer(
     heroSearchReducer<SponsorSearchResult>,
     undefined,
@@ -369,7 +356,16 @@ export default function HeroSection() {
   };
 
   useEffect(() => {
-    preloadSearchIndex();
+    let active = true;
+    void searchIndexStore.load().then((index) => {
+      if (active) setSearchIndex(index);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
     if (new URLSearchParams(window.location.search).get("search") === "1") {
       const t = setTimeout(() => {
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -390,7 +386,8 @@ export default function HeroSection() {
     dispatch({ type: "liveResults", results: found });
     if (debounce.current) clearTimeout(debounce.current);
     if (found.length === 0) debounce.current = setTimeout(() => searchHistorical(q), 600);
-  }, [q]);
+    // searchIndex is a dependency so text typed before the index arrives is searched once it does.
+  }, [q, searchIndex]);
 
   const submit = async () => {
     if (q.length < 3) {

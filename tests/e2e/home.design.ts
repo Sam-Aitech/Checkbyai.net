@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { horizontalOverflow } from "./support/mobileAudit";
-import { lowContrastText, mockPublicData } from "./support/designFixtures";
+import { SEARCH_INDEX, lowContrastText, mockPublicData } from "./support/designFixtures";
 
 // Design checks for the public home page. Named .design.ts (not .spec.ts) and listed in
 // playwright.mobile.config.ts, so the main config, which CI points at a deployed build, never
@@ -88,6 +88,45 @@ test.describe("search", () => {
     await page.locator("#hero-sponsor-search").fill("zzzz nothing");
     await expect(page.getByText("No sponsors found for “zzzz nothing”")).toBeVisible();
     await expect(page.getByRole("button", { name: /Alert me about/ })).toBeVisible();
+  });
+
+  for (const { term, expected } of [
+    { term: "acme", expected: "3 matches for “acme”" },
+    { term: "zzzz nothing", expected: "No sponsors found for “zzzz nothing”" },
+  ]) {
+    test(`typing "${term}" before the register index arrives still shows results once it does`, async ({ page }) => {
+      let release = () => {};
+      const typed = new Promise<void>((resolve) => (release = resolve));
+      await page.route("**/api/sponsors/search-index.json", async (route) => {
+        await typed;
+        await route.fulfill({ json: SEARCH_INDEX });
+      });
+      await page.goto("/");
+      await page.locator("#hero-sponsor-search").fill(term);
+      release();
+      await expect(page.getByText(expected)).toBeVisible();
+    });
+  }
+
+  test("a failed register index falls back to server search instead of reporting no sponsors", async ({ page }) => {
+    await page.route("**/api/sponsors/search-index.json", (route) =>
+      route.fulfill({ status: 503, json: { success: false, error: "unavailable" } }),
+    );
+    await page.route("**/api/sponsors/free-search?*", (route) =>
+      route.fulfill({
+        json: {
+          success: true,
+          data: { results: [{ id: 1, fingerprint: "1", organisationName: "Acme Care Ltd", townCity: "Leeds", typeRating: "A rating", route: "Skilled Worker", status: "ACTIVE", matchScore: 100, grantedAt: null, isNew: false }] },
+        },
+      }),
+    );
+    const failed = page.waitForResponse("**/api/sponsors/search-index.json");
+    await page.goto("/");
+    await failed;
+    await page.locator("#hero-sponsor-search").fill("acme");
+    await page.locator("#hero-sponsor-search").press("Enter");
+    await expect(page.getByText("1 match for “acme”")).toBeVisible();
+    await expect(page.getByText(/No sponsors found/)).toHaveCount(0);
   });
 
   test("/?search=1 lands with the field focused", async ({ page }) => {
