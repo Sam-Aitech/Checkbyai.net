@@ -9,7 +9,6 @@ import { applyRegisterOnce } from "./registerApply";
 import { rebuildSponsorIndex } from "./sponsorSearch";
 import { flushSponsorCaches } from "./redisClient";
 import { isExpectedPublishDay } from "./ukBankHolidays";
-import { processQueuedEngineEvents } from "../services/notificationEngine";
 import { generateHeadline, type RawDigestData } from "../services/aiDigest";
 import { withRetry } from "./dbRetry";
 import { sendAdminAlert } from "./adminAlert";
@@ -20,6 +19,8 @@ import { createJobCancellation, waitForSettleOrGrace } from "./jobCancellation";
 import { match } from "ts-pattern";
 import crypto from "crypto";
 import { tryAcquireLock, releaseLock, isLockActive } from "./lockManager";
+import { asJob } from "./queryStats";
+import { pruneExpiredSessions } from "./sessionStore";
 import { broadcastSponsorUpdate } from "../services/socketGateway";
 
 
@@ -35,7 +36,7 @@ const LOCK_LEASE_MS = 60 * 60 * 1000; // 60 minutes lease duration
 export const SPONSOR_MONITOR_LOCK_KEY = 7483920; // Unique magic int for advisory lock
 
 let lastRequestCheckTime = 0;
-const REQUEST_CHECK_INTERVAL_MS = 60 * 60 * 1000;
+const REQUEST_CHECK_INTERVAL_MS = 55 * 60 * 1000; // under an hour, so an hourly caller is never skipped
 const BACKFILL_INTERVAL_MS = 6 * 60 * 60 * 1000;
 
 /**
@@ -935,6 +936,9 @@ export async function runSponsorMonitorJob(
     // full TTL.
     await flushSponsorCaches();
     log.info(`[SponsorMonitorJob] Flushed sponsor Redis caches after nightly run.`);
+    // The session stores have no timer of their own; this is their only clean-up.
+    await pruneExpiredSessions().catch((err: unknown) =>
+      log.warn({ err }, "[SponsorMonitorJob] Expired session clean-up failed (non-fatal)"));
     broadcastSponsorUpdate({
       date: today,
       changesCount: Object.values(result.changes).reduce((a, b) => a + b, 0),
@@ -1172,7 +1176,7 @@ export function startSponsorMonitorCron(): void {
   if (sponsorCutover !== "true" && sponsorCutover !== "1") {
     cron.schedule("30 0 * * 1-5", () => {
       log.info(`[SponsorMonitorJob] Cron trigger fired at ${new Date().toISOString()}`);
-      runSponsorMonitorJob("cron", true).catch((err) => {
+      asJob("sponsorMonitorJob", () => runSponsorMonitorJob("cron", true)).catch((err) => {
         log.error({ err }, "[SponsorMonitorJob] Unhandled error in cron execution");
       });
     }, {
@@ -1182,19 +1186,9 @@ export function startSponsorMonitorCron(): void {
     log.info("[SponsorMonitorJob] Skipping inline cron initialization; scheduler owns this job.");
   }
 
-  const drainCutover = (process.env.CUTOVER_NOTIFICATION_DRAIN ?? "false").trim().toLowerCase();
-  if (drainCutover !== "true" && drainCutover !== "1") {
-    cron.schedule("0 * * * *", () => {
-      processQueuedEngineEvents().catch((err: any) => {
-        log.error({ err }, "[NotificationEngine] Error processing queued engine events");
-      });
-    }, {
-      timezone: "UTC",
-    });
-    log.info("[SponsorMonitorJob] Notification drain inline cron registered (CUTOVER_NOTIFICATION_DRAIN not set).");
-  } else {
-    log.info("[SponsorMonitorJob] Notification drain inline cron suppressed — owned by central scheduler.");
-  }
+  // The hourly notification drain is no longer registered here: nothing writes to
+  // notif_engine_log any more, so it only woke the database. It can still be run from the
+  // ops endpoint or with CUTOVER_NOTIFICATION_DRAIN.
 
   log.info("[SponsorMonitorJob] Cron setup complete.");
 

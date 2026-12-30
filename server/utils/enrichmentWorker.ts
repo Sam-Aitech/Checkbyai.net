@@ -12,7 +12,7 @@
  *   - Exponential backoff + jitter on transient failures; 5-minute queue pause on CF blocks.
  *
  * Cron schedule:
- *   - 02:00 UTC daily  -> seedEnrichmentQueue (inserts missing rows, respects priorities)
+ *   - 02:00 UTC daily  -> seedEnrichmentQueue (watched and newly granted sponsors only)
  *   - :15 every hour   -> runEnrichmentBatch (processes up to 50 items per run)
  */
 
@@ -28,6 +28,7 @@ import {
 import { eq, sql, inArray } from "drizzle-orm";
 import { logger } from "./logger";
 import { startJobRun, finishJobRun } from "./jobTelemetry";
+import { asJob } from "./queryStats";
 import crypto from "crypto";
 import { tryAcquireLock, releaseLock } from "./lockManager";
 
@@ -299,7 +300,7 @@ export async function seedEnrichmentQueue(): Promise<{ inserted: number }> {
   }
 
   try {
-    const [watched, newlyGranted, active] = await Promise.all([
+    const [watched, newlyGranted] = await Promise.all([
       db
         .selectDistinct({ fingerprint: companyWatches.fingerprint })
         .from(companyWatches)
@@ -308,17 +309,10 @@ export async function seedEnrichmentQueue(): Promise<{ inserted: number }> {
         .select({ fingerprint: sponsorCanonical.fingerprint })
         .from(sponsorCanonical)
         .where(eq(sponsorCanonical.status, "NEWLY_GRANTED")),
-      db
-        .select({ fingerprint: sponsorCanonical.fingerprint })
-        .from(sponsorCanonical)
-        .where(eq(sponsorCanonical.status, "ACTIVE")),
     ]);
 
     const watchedSet = new Set(
       watched.map((r) => r.fingerprint).filter((f): f is string => f !== null),
-    );
-    const newlyGrantedSet = new Set(
-      newlyGranted.map((r) => r.fingerprint).filter((f): f is string => f !== null),
     );
     const jobTypes = ["companies_house", "licence_history"] as const;
     type Row = typeof enrichmentQueue.$inferInsert;
@@ -332,11 +326,6 @@ export async function seedEnrichmentQueue(): Promise<{ inserted: number }> {
       if (watchedSet.has(fp)) continue;
       for (const jt of jobTypes)
         rows.push({ fingerprint: fp, jobType: jt, priority: 5, status: "pending", nextAttemptAt: new Date() });
-    }
-    for (const { fingerprint: fp } of active) {
-      if (watchedSet.has(fp) || newlyGrantedSet.has(fp)) continue;
-      for (const jt of jobTypes)
-        rows.push({ fingerprint: fp, jobType: jt, priority: 0, status: "pending", nextAttemptAt: new Date() });
     }
 
     if (rows.length === 0) {
@@ -388,6 +377,10 @@ export async function runEnrichmentBatch(): Promise<{ processed: number; errors:
 
   const workerId = `node-${process.pid}-${Date.now()}`;
 
+  // Only the sidecar can do licence history. Claiming those rows while it is down put them
+  // straight back at the front of the queue, where 50 of them blocked everything else.
+  const skipLicenceHistory = sidecarUp ? sql`` : sql`AND job_type <> 'licence_history'`;
+
   const claimResult = await db.execute<typeof enrichmentQueue.$inferSelect>(sql`
     UPDATE enrichment_queue
     SET    status     = 'in_progress',
@@ -397,8 +390,10 @@ export async function runEnrichmentBatch(): Promise<{ processed: number; errors:
     WHERE id IN (
       SELECT id
       FROM   enrichment_queue
-      WHERE  status        IN ('pending', 'rate_limited')
-        AND  next_attempt_at <= NOW()
+      WHERE  ((status IN ('pending', 'rate_limited') AND next_attempt_at <= NOW())
+              -- left behind by a run that crashed
+              OR (status = 'in_progress' AND locked_at < NOW() - INTERVAL '1 hour'))
+             ${skipLicenceHistory}
       ORDER  BY priority DESC, next_attempt_at ASC
       LIMIT  ${BATCH_SIZE}
       FOR UPDATE SKIP LOCKED
@@ -439,13 +434,6 @@ export async function runEnrichmentBatch(): Promise<{ processed: number; errors:
       if (item.jobType === "companies_house") {
         await processCompaniesHouseItem(item, companyName, town, chApiAvailable, sidecarUp);
       } else {
-        if (!sidecarUp) {
-          await db
-            .update(enrichmentQueue)
-            .set({ status: "pending", lockedAt: null, lockedBy: null, updatedAt: new Date() })
-            .where(eq(enrichmentQueue.id, item.id));
-          continue;
-        }
         await processLicenceHistoryItem(item, companyName, town);
       }
       processed++;
@@ -662,7 +650,7 @@ export function startEnrichmentCron(): void {
         let outcome: "success" | "failed" = "success";
         let failureReason: string | null = null;
         try {
-          const { inserted } = await seedEnrichmentQueue();
+          const { inserted } = await asJob("enrichmentSeed", seedEnrichmentQueue);
           log.info({ inserted }, "Nightly enrichment queue seed complete.");
         } catch (err) {
           outcome = "failed";
@@ -687,7 +675,7 @@ export function startEnrichmentCron(): void {
         let outcome: "success" | "failed" = "success";
         let failureReason: string | null = null;
         try {
-          await runEnrichmentBatch();
+          await asJob("enrichmentBatch", runEnrichmentBatch);
         } catch (err) {
           outcome = "failed";
           failureReason = err instanceof Error ? err.message : String(err);

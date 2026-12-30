@@ -128,7 +128,6 @@ export default function SponsorChanges() {
 
   const { data, isLoading, error } = useQuery<ChangesResponse>({
     queryKey: [`/api/sponsor-changes?page=${page}&limit=50`],
-    refetchInterval: 60_000,
   });
 
   const sortedDates = useMemo(
