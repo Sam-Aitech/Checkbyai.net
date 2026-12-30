@@ -756,7 +756,8 @@ export function registerSponsorRoutes(app: Express): void {
     if (existingWatch.length > 0) {
       await db
         .update(companyWatches)
-        .set({ isActive: true, fingerprint: canonicalMatch.fingerprint })
+        // A fresh start date: changes from while it was inactive must not be alerted.
+        .set({ isActive: true, fingerprint: canonicalMatch.fingerprint, createdAt: new Date() })
         .where(eq(companyWatches.id, existingWatch[0].id));
       if (canonicalMatch.status === "REMOVED_REVOKED") {
         await ensureReactivationWatch(userId, canonicalMatch.currentName);
@@ -1006,7 +1007,7 @@ export function registerSponsorRoutes(app: Express): void {
 
     await db
       .update(companyWatches)
-      .set({ isActive: true })
+      .set({ isActive: true, createdAt: new Date() }) // see POST /api/watches
       .where(eq(companyWatches.id, watchId));
 
     await cacheFlushPattern('watches:*');

@@ -81,6 +81,7 @@ describe("isAuditedRequest", () => {
     ["HEAD", "/api/admin/users", false],
     ["POST", "/api/ops/client-error", false],
     ["POST", "/api/ops/cron-ping", false],
+    ["POST", "/api/ops/cron-ping/alerts", false],
     ["POST", "/api/auth/login", false],
     ["POST", "/api/paid/submit", false],
   ])("%s %s -> %s", (method, path, expected) => {

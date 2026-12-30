@@ -13,6 +13,7 @@ import {
   numeric,
   customType,
 } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 
 /** Raw binary column — drizzle-orm/pg-core has no first-class bytea helper. */
 const bytea = customType<{ data: Buffer }>({
@@ -527,8 +528,17 @@ export const notificationLog = pgTable(
     deliverAfter: timestamp("deliver_after"), // null = immediate, set = delayed delivery
     providerMessageId: varchar("provider_message_id"),
     errorDetails: text("error_details"),
+    // Set only by the paid alert sender (server/services/paidAlerts.ts). batch_id groups the
+    // changes sent in one message and doubles as the email idempotency key.
+    batchId: varchar("batch_id"),
+    attempts: integer("attempts").notNull().default(0),
+    claimedAt: timestamp("claimed_at", { withTimezone: true }),
   },
   (table) => [
+    // Each change reaches each customer once per channel. Partial, so older rows cannot block it.
+    uniqueIndex("uq_notification_log_alert").on(table.userId, table.changeId, table.channel)
+      .where(sql`batch_id IS NOT NULL`),
+    index("idx_notification_log_batch_id").on(table.batchId),
     index("idx_notification_log_user_id").on(table.userId),
     index("idx_notification_log_change_id").on(table.changeId),
     index("idx_notification_log_status").on(table.status),

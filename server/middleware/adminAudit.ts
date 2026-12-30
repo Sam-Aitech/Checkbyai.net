@@ -28,7 +28,7 @@ const log = logger.child({ module: "AdminAudit" });
 
 const AUDITED_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 // Unauthenticated, non-admin endpoints that live under /api/ops.
-const UNAUDITED_PATHS = new Set(["/api/ops/client-error", "/api/ops/cron-ping"]);
+const UNAUDITED_PATHS = new Set(["/api/ops/client-error", "/api/ops/cron-ping", "/api/ops/cron-ping/alerts"]);
 
 const MAX_BODY_BYTES = 4 * 1024;
 const MAX_STATE_BYTES = 8 * 1024;

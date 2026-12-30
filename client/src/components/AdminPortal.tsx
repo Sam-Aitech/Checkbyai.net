@@ -1940,7 +1940,7 @@ export default function AdminPortal() {
                               <p className="font-semibold mb-1">⚠ Downgrade consequences:</p>
                               <ul className="list-disc pl-4 space-y-1">
                                 <li>Watch limit drops to <strong>1</strong> — excess watches deactivated</li>
-                                <li>All email and WhatsApp notifications will stop</li>
+                                <li>All email and text notifications will stop</li>
                               </ul>
                             </div>
                           )}

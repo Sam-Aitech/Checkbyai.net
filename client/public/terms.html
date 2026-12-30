@@ -92,7 +92,7 @@
         <h2 id="what-we-do">2. What the Service Does</h2>
         <p>We provide two primary services:</p>
         <ul>
-            <li><strong>Sponsor Licence Monitoring (Notification Engine):</strong> Automated daily monitoring of the UK Home Office Register of Licensed Sponsors. We alert subscribers to changes in a sponsor's licence status (additions, removals, rating changes) via email, WhatsApp, and/or SMS. Sponsor profiles are enriched with publicly available company data retrieved from the Companies House public register API (company number, registration status, SIC codes, incorporation date, registered address). We only read from the public register; we do not submit or share any user data or CoS data with Companies House.</li>
+            <li><strong>Sponsor Licence Monitoring (Notification Engine):</strong> Automated daily monitoring of the UK Home Office Register of Licensed Sponsors. We alert subscribers to changes in a sponsor's licence status (additions, removals, rating changes) via email and/or text message (SMS). Sponsor profiles are enriched with publicly available company data retrieved from the Companies House public register API (company number, registration status, SIC codes, incorporation date, registered address). We only read from the public register; we do not submit or share any user data or CoS data with Companies House.</li>
             <li><strong>CoS Document Verification (CoS Check):</strong> Forensic analysis of Certificate of Sponsorship PDF documents. The tool examines document metadata, software signatures, and structural patterns to determine whether the PDF has been digitally altered or edited. <strong>The CoS Check tool does not extract, store, or share the textual or visual content of any Certificate of Sponsorship.</strong> Uploaded documents are permanently deleted immediately after analysis is complete.</li>
         </ul>
         <div class="highlight">
@@ -230,7 +230,7 @@
         <ul>
             <li>Uploaded documents are permanently deleted from our servers immediately after verification. We do not retain the original document content.</li>
             <li>We only store verification metadata (result, timestamp, document hash) and your account information.</li>
-            <li>Phone numbers for SMS/WhatsApp alerts are encrypted at rest using AES-256-GCM encryption.</li>
+            <li>Phone numbers for text alerts are encrypted at rest using AES-256-GCM encryption.</li>
             <li>We do not sell or share your personal data with third parties for marketing purposes.</li>
         </ul>
         <p>For full details, please read our <a href="/privacy.html">Privacy Policy</a> and <a href="/data-security.html">Data Security</a> page.</p>

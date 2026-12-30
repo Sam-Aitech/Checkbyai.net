@@ -44,11 +44,11 @@ describe("free weekly Friday summary email", () => {
 });
 
 describe("Alert Pass entitlements", () => {
-  it("grants 3 employers, email + WhatsApp, next-morning timing", () => {
+  it("grants 3 employers, email + text, next-morning timing", () => {
     expect(getWatchLimit("alert_pass")).toBe(3);
     expect(getTierConfig("alert_pass").alertTiming).toBe("next-morning");
-    expect(isChannelAllowed("alert_pass", "whatsapp")).toBe(true);
-    expect(isChannelAllowed("alert_pass", "sms")).toBe(false);
+    expect(isChannelAllowed("alert_pass", "email")).toBe(true);
+    expect(isChannelAllowed("alert_pass", "sms")).toBe(true);
   });
 
   it("next-morning delivery is the next 08:00 UTC after the ~00:30 check", () => {

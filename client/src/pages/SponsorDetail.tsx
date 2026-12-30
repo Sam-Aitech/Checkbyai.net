@@ -495,7 +495,7 @@ export default function SponsorDetail() {
                   <p className="text-sm text-white/70 leading-relaxed">
                     The Home Office updates the register at midnight without notifying
                     anyone. Our system checks every night and alerts you the next morning or
-                    twice-daily — via WhatsApp, email, or SMS — when this
+                    twice-daily — via email or text — when this
                     company reappears on the register.
                   </p>
                 </div>
@@ -505,7 +505,7 @@ export default function SponsorDetail() {
               <div className="grid sm:grid-cols-2 gap-2 text-sm">
                 {[
                   "Next-morning alert when licence is restored",
-                  "WhatsApp, email & SMS notifications",
+                  "Email & text notifications",
                   "Monitor multiple employers at once",
                   "Access full licence change history",
                   "Alerts for new matching sponsors",
@@ -566,7 +566,7 @@ export default function SponsorDetail() {
                 <p className="text-sm text-white/70 mb-4">
                   The Home Office updates the register at midnight without warning. Our
                   Notification Engine checks every night and alerts you the next morning or
-                  twice-daily via WhatsApp, email, or SMS.
+                  twice-daily via email or text.
                 </p>
                 <div className="mb-5"><FreeWatchForm fingerprint={data.fingerprint} companyName={data.currentName} /></div>
                 <div className="flex gap-3 flex-wrap">

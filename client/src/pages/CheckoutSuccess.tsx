@@ -177,7 +177,7 @@ export default function CheckoutSuccess() {
     switch (type) {
       case 'alert_pass_monthly':
       case 'alert_pass_yearly':
-        return `3 employers monitored • ${ALERT_TIMING_SHORT.alert_pass} • email and WhatsApp`;
+        return `3 employers monitored • ${ALERT_TIMING_SHORT.alert_pass} • email and text`;
       case 'alert_annual':
         return `1 company monitored • ${ALERT_TIMING_SHORT.starter}`;
       case 'alert_annual_pro':
@@ -392,7 +392,7 @@ export default function CheckoutSuccess() {
                         : "We'll include any changes to their sponsor licence in your next scheduled alert digest."}
                     </p>
                     <p className="text-xs text-emerald-600/80 dark:text-emerald-400/80 mt-1">
-                      Next: confirm channels in Alerts (WhatsApp/SMS need verification) and manage your watch in Dashboard.
+                      Next: confirm channels in Alerts (text alerts need a verified number) and manage your watch in Dashboard.
                     </p>
                   </div>
                 </div>

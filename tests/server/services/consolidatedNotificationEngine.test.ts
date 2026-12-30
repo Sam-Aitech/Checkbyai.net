@@ -163,3 +163,24 @@ describe("consolidatedNotificationEngine - Tier Coverage", () => {
     expect(ENRICHED_DIGEST_STATUSES).not.toContain("starter");
   });
 });
+
+describe("consolidatedNotificationEngine - Truthful wording", () => {
+  const change = { changeId: 1, organisationName: "Smith & <b>Co</b>", previousValue: "A", newValue: "B" };
+
+  it("does not label a rating downgrade as a revoked licence", () => {
+    const { html } = renderConsolidatedEmail([{ ...change, changeType: "DOWNGRADED" }]);
+    expect(html).toContain("Rating Downgraded");
+    expect(html).not.toContain("Licence Revoked");
+  });
+
+  it("names the route on a removal, since the sponsor may stay listed on another", () => {
+    const { html } = renderConsolidatedEmail([{ ...change, changeType: "REMOVED_REVOKED", route: "Skilled Worker" }]);
+    expect(html).toContain("Skilled Worker");
+  });
+
+  it("escapes register text", () => {
+    const { html } = renderConsolidatedEmail([{ ...change, changeType: "DOWNGRADED" }]);
+    expect(html).toContain("Smith &amp; &lt;b&gt;Co&lt;/b&gt;");
+    expect(html).not.toContain("<b>Co</b>");
+  });
+});

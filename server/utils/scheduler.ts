@@ -19,7 +19,7 @@ import { processQueuedEngineEvents } from "../services/notificationEngine";
 import { runEnrichmentBatch, seedEnrichmentQueue } from "./enrichmentWorker";
 import { runJobAlertJob } from "./jobAlertJob";
 import { runSponsorMonitorJob } from "./sponsorMonitorJob";
-import { runConsolidatedNotificationJob } from "../services/consolidatedNotificationEngine";
+import { PAID_ALERT_CRON, runPaidAlerts } from "../services/paidAlerts";
 import { runFreeWatchWeeklySummary } from "../services/freeWatch";
 import { finishJobRun, startJobRun } from "./jobTelemetry";
 import { sweepStalePdfUploads } from "./pdfUploadStore";
@@ -55,7 +55,7 @@ const JOB_SCHEDULES: Record<CutoverJobKey, string> = {
   ENRICHMENT_SEED: "0 2 * * *",
   JOB_ALERT: "0 2 * * 1-5",
   SPONSOR_MONITOR: "30 0 * * 1-5",
-  CONSOLIDATED_NOTIFICATIONS: "0 7,19 * * *", // Run at 7:00 AM and 7:00 PM
+  CONSOLIDATED_NOTIFICATIONS: "0 7,19 * * *", // Retired: replaced by the paid alerts timer below
 };
 
 export function getCutoverStatusSnapshot(): CutoverStatus[] {
@@ -147,15 +147,13 @@ export function startCentralScheduler(): void {
     log.info("Central scheduler: SPONSOR_MONITOR registered (30 0 * * 1-5 UTC).");
   }
 
-  if (isCutover("CONSOLIDATED_NOTIFICATIONS")) {
-    cron.schedule(JOB_SCHEDULES.CONSOLIDATED_NOTIFICATIONS, () => {
-      log.info("Central scheduler: CONSOLIDATED_NOTIFICATIONS firing.");
-      runWithTelemetry("consolidatedNotifications", "Consolidated notifications digest", () =>
-        runConsolidatedNotificationJob(),
-      ).catch((err) => log.error({ err }, "consolidatedNotifications outer error."));
-    }, opts);
-    log.info("Central scheduler: CONSOLIDATED_NOTIFICATIONS registered (0 7,19 * * * UTC).");
-  }
+  // Paid alerts for every tier. Always registered: ALERTS_START_DATE is the on switch, and each
+  // send is claimed in Postgres, so this timer, a second instance and the GitHub Actions trigger
+  // (.github/workflows/paid-alerts-cron.yml) cannot send the same alert twice. The old
+  // CUTOVER_CONSOLIDATED_NOTIFICATIONS digest is retired and its flag no longer starts anything.
+  cron.schedule(PAID_ALERT_CRON, () =>
+    runWithTelemetry("paidAlerts", "Paid alerts", () => runPaidAlerts())
+      .catch((err) => log.error({ err }, "paidAlerts outer error.")), opts);
 
   // Free weekly Friday summary (08:00 UTC). Claims per signup per day, so it is safe on
   // multiple instances and on catch-up re-runs.

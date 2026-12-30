@@ -42,6 +42,7 @@ export async function sendSMS(phoneNumber: string, message: string): Promise<Sen
         recipient: phoneNumber,
         content: message,
       }),
+      signal: AbortSignal.timeout(20_000),
     });
 
     if (!response.ok) {

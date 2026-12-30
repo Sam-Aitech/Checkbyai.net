@@ -221,7 +221,7 @@ ${privateRules}`;
 ## Products
 
 - [CoS Verification](${getAppUrl()}/cos-pricing): Technical risk analysis of Certificate of Sponsorship documents. Not a genuineness verdict; only the Home Office can confirm CoS validity.
-- [Notification Engine](${getAppUrl()}/pricing): UK sponsor licence monitoring via scheduled digests. Get alerted via WhatsApp, email, and SMS when your employer's licence status changes. Alert Pass is £29.99/year or £4.99/month; Alert Pass Pro is £49.99/month.
+- [Notification Engine](${getAppUrl()}/pricing): UK sponsor licence monitoring via scheduled digests. Get alerted via email and text when your employer's licence status changes. Alert Pass is £29.99/year or £4.99/month; Alert Pass Pro is £49.99/month.
 - [Free Sponsor Search](${getAppUrl()}/sponsor-monitor): Search the UK Home Office Register of Licensed Sponsors for free. Check if any company holds a valid sponsor licence.
 
 ## Key Pages
@@ -251,12 +251,12 @@ The Notification Engine monitors the UK Home Office Register of Licensed Sponsor
 
 **Alert Pass - £29.99/year or £4.99/month**
 - Monitor up to 3 employers
-- Email and WhatsApp alerts
+- Email and text alerts
 - Next-morning alerts after the nightly register check
 
 **Alert Pass Pro - £49.99/month**
 - Monitor up to 5 companies
-- Email, WhatsApp, and SMS alerts
+- Email and text alerts
 - Twice-daily alerts (07:00 and 19:00 UTC)
 - 90-day change history
 - 5 CoS verification checks per month
@@ -453,7 +453,7 @@ A: No. Documents are analysed in memory and permanently deleted immediately afte
     },
     '/pricing': {
       title: 'Protect Your Visa | Sponsor Licence Alerts from £29.99/year | CheckByAI',
-      description: 'Never be blindsided by a sponsor licence revocation. Get WhatsApp and email alerts. Alert Pass £29.99/year or £4.99/month (3 employers, next-morning alerts), Alert Pass Pro £49.99/month (5 companies, SMS + twice-daily alerts).',
+      description: 'Never be blindsided by a sponsor licence revocation. Get email and text alerts. Alert Pass £29.99/year or £4.99/month (3 employers, next-morning alerts), Alert Pass Pro £49.99/month (5 companies, twice-daily alerts).',
     },
     '/sponsors': {
       title: 'UK Licensed Sponsor Register — Browse 124,000+ Employers | CheckByAI',

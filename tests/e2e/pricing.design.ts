@@ -27,7 +27,7 @@ test.describe("pricing", () => {
 
     const companies = await rowText(page, "Companies you can watch");
     expect(companies).toMatch(/3.*5/);
-    expect(await rowText(page, "Digest schedule")).toContain("Next-morning email and WhatsApp alert after the nightly register check");
+    expect(await rowText(page, "Digest schedule")).toContain("Next-morning email and text alert after the nightly register check");
     expect(await rowText(page, "Billing")).toContain("Renews yearly, cancel in Account");
   });
 

@@ -15,7 +15,7 @@ interface AlertAddOnModalProps {
 }
 
 const ANNUAL_PLANS = [
-  { packageType: 'alert_pass_yearly', name: 'Alert Pass (Yearly)', price: '£29.99', period: '/yr', description: 'Up to 3 employers, email + WhatsApp, next-morning alerts. Auto-renews.', icon: Bell },
+  { packageType: 'alert_pass_yearly', name: 'Alert Pass (Yearly)', price: '£29.99', period: '/yr', description: 'Up to 3 employers, email + text, next-morning alerts. Auto-renews.', icon: Bell },
 ] as const;
 
 const MONTHLY_PLANS = [

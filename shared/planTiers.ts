@@ -34,7 +34,7 @@ function freezeTier<T extends TierConfig>(config: T): Readonly<T> {
 export const TIER_CONFIGS: Readonly<Record<PlanTier, TierConfig>> = Object.freeze({
   free: freezeTier({
     watchLimit: 1,
-    channels: ["email"],             // Free = email alerts only, no SMS/WhatsApp
+    channels: ["email"],             // Free = email alerts only, no SMS
     alertTiming: "next-morning",
     apiAccess: false,
     weeklyReports: false,
@@ -43,11 +43,11 @@ export const TIER_CONFIGS: Readonly<Record<PlanTier, TierConfig>> = Object.freez
     enrichedNotifications: false,
     jobAlerts: false,
   }),
-  // Alert Pass (£4.99/mo or £29.99/yr): 3 employers, email + WhatsApp, delivered the
+  // Alert Pass (£4.99/mo or £29.99/yr): 3 employers, email + text, delivered the
   // morning after the nightly register check. Legacy starter limits are unchanged.
   alert_pass: freezeTier({
     watchLimit: 3,
-    channels: ["email", "whatsapp", "inApp"],
+    channels: ["email", "whatsapp", "sms", "inApp"],
     alertTiming: "next-morning",
     apiAccess: false,
     weeklyReports: false,
@@ -58,7 +58,7 @@ export const TIER_CONFIGS: Readonly<Record<PlanTier, TierConfig>> = Object.freez
   }),
   starter: freezeTier({
     watchLimit: 2,
-    channels: ["email", "whatsapp", "inApp"],
+    channels: ["email", "whatsapp", "sms", "inApp"],
     alertTiming: "same-day",
     apiAccess: false,
     weeklyReports: false,
@@ -102,6 +102,12 @@ export const TIER_CONFIGS: Readonly<Record<PlanTier, TierConfig>> = Object.freez
   }),
 });
 
+/**
+ * WhatsApp alerts are not offered yet: they need a Twilio account and a WhatsApp-approved
+ * template. While false, it is hidden in settings, refused by the API and never sent or sold.
+ */
+export const WHATSAPP_ALERTS_LIVE: boolean = false;
+
 /** Maturity of the public API entitlement. Keep UI copy gated on this. */
 export const API_ACCESS_MATURITY = "limited-pilot" as const;
 
@@ -130,12 +136,9 @@ export const TIER_LABELS: Readonly<Record<PlanTier, string>> = Object.freeze({
 /**
  * Standardized alert-timing copy, matching the real production schedule:
  * the register-diff cron runs at ~00:30 UTC on weekdays
- * (server/utils/sponsorMonitorJob.ts), and staged changes go out via the
- * consolidated digest job (server/services/consolidatedNotificationEngine.ts),
- * which runs twice daily at 07:00 and 19:00 UTC
- * (server/utils/scheduler.ts's CONSOLIDATED_NOTIFICATIONS cron) for
- * Pro/Unlimited/Enterprise subscribers; Starter subscribers get a same-day
- * digest at 18:00 UTC; Free has no automated alerts.
+ * (server/utils/sponsorMonitorJob.ts), and server/services/paidAlerts.ts sends
+ * the changes at 07:00 and 19:00 UTC for Pro/Unlimited/Enterprise, 08:00 UTC for
+ * Alert Pass and 18:00 UTC for Starter. Free only gets the Friday summary.
  *
  * There is a separate per-change "immediate" dispatch path
  * (server/utils/notificationDispatcher.ts's notifyAffectedUsers, honoring
@@ -148,7 +151,7 @@ export const TIER_LABELS: Readonly<Record<PlanTier, string>> = Object.freeze({
  */
 export const ALERT_TIMING_COPY: Readonly<Record<PlanTier, string>> = Object.freeze({
   free: "Free weekly Friday summary only — can be up to 7 days behind",
-  alert_pass: "Next-morning email and WhatsApp alert after the nightly register check",
+  alert_pass: "Next-morning email and text alert after the nightly register check",
   starter: "Same-day digest at 18:00 UTC",
   pro: "Twice-daily digest at 07:00 and 19:00 UTC",
   unlimited: "Twice-daily digest at 07:00 and 19:00 UTC",

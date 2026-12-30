@@ -212,7 +212,7 @@ export function buildWeeklySummaryEmail(input: WeeklySummaryInput): { subject: s
       <tr><td style="padding:8px 0;color:#6b7280;">Sponsors no longer seen this week</td><td>${input.weeklyRemovals}</td></tr>
     </table>
     <p style="font-size:13px;">Free summaries can be up to 7 days behind. “Removed” means no longer seen on the public register.</p>
-    <p><a href="${upgrade}" style="display:inline-block;background:#1d4ed8;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:bold;">Get next-morning email and WhatsApp alerts – £29.99/year</a></p>`;
+    <p><a href="${upgrade}" style="display:inline-block;background:#1d4ed8;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:bold;">Get next-morning email and text alerts – £29.99/year</a></p>`;
   return {
     subject: input.changes.length ? `Status change: ${input.organisationName} – your Friday summary` : `Your Friday summary: ${input.organisationName}`,
     html: shell("Your free weekly Friday summary", body,

@@ -44,6 +44,7 @@ import {
   isPastDue,
   ALERT_TIMING_COPY,
   ALERT_TIMING_SHORT,
+  WHATSAPP_ALERTS_LIVE,
 } from "@shared/planTiers";
 
 function pluralize(count: number, singular: string, plural: string = `${singular}s`): string {
@@ -622,7 +623,7 @@ function FeatureBlocks() {
               <div className="w-10 h-10 rounded-xl bg-red-100 dark:bg-red-900/30 flex items-center justify-center mb-4"><Timer className="w-5 h-5 text-red-600" /></div>
               <h3 className="text-lg font-bold text-foreground mb-2">The 12-Hour Advantage</h3>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                When a licence is revoked, we check the register at ~00:30 UTC. Letters are posted the next morning. Pro subscribers get a WhatsApp alert by 07:00 UTC. You have hours to pivot before your employer even knows.
+                When a licence is revoked, we check the register at ~00:30 UTC. Letters are posted the next morning. Pro subscribers get their email and text alert from 07:00 UTC. You have hours to pivot before your employer even knows.
               </p>
             </CardContent>
           </Card>
@@ -640,9 +641,9 @@ function FeatureBlocks() {
           <Card className="border-slate-200 dark:border-slate-800">
             <CardContent className="py-6">
               <div className="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center mb-4"><Wifi className="w-5 h-5 text-blue-600" /></div>
-              <h3 className="text-lg font-bold text-foreground mb-2">Email Fails. WhatsApp Doesn't.</h3>
+              <h3 className="text-lg font-bold text-foreground mb-2">Emails Get Missed. Texts Get Read.</h3>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                We send Email + WhatsApp + SMS simultaneously. If one fails, the others get through. You cannot afford to miss this alert.
+                We send email and text alerts, so if you miss one you still have the other.
               </p>
             </CardContent>
           </Card>
@@ -741,7 +742,7 @@ function PricingSection({ isAuthenticated, tier }: { isAuthenticated: boolean; t
               <ul className="space-y-2.5 text-sm mb-6">
                 <li className="flex items-center gap-2 text-muted-foreground"><CheckCircle className="w-4 h-4 text-amber-500" />Check today's status</li>
                 <li className="flex items-center gap-2 text-foreground"><CheckCircle className="w-4 h-4 text-emerald-500" />1 email alert (next-morning digest)</li>
-                <li className="flex items-center gap-2 text-muted-foreground/60"><Lock className="w-4 h-4 text-slate-300 dark:text-slate-600" /><span className="line-through">No WhatsApp/SMS</span></li>
+                <li className="flex items-center gap-2 text-muted-foreground/60"><Lock className="w-4 h-4 text-slate-300 dark:text-slate-600" /><span className="line-through">No text alerts</span></li>
                 <li className="flex items-center gap-2 text-muted-foreground/60"><Lock className="w-4 h-4 text-slate-300 dark:text-slate-600" /><span className="line-through">No history</span></li>
               </ul>
               {isAuthenticated && tier === "free" ? (
@@ -765,7 +766,7 @@ function PricingSection({ isAuthenticated, tier }: { isAuthenticated: boolean; t
               <p className="text-xs text-muted-foreground mb-6">Or £4.99/month — <button onClick={goToPricing} className="underline font-semibold">see plans</button></p>
               <ul className="space-y-2.5 text-sm mb-6">
                 <li className="flex items-center gap-2 text-foreground"><CheckCircle className="w-4 h-4 text-emerald-500" />Monitor up to 3 employers</li>
-                <li className="flex items-center gap-2 text-foreground"><CheckCircle className="w-4 h-4 text-emerald-500" />Email + WhatsApp alerts</li>
+                <li className="flex items-center gap-2 text-foreground"><CheckCircle className="w-4 h-4 text-emerald-500" />Email + text alerts</li>
                                 <li className="flex items-center gap-2 text-foreground"><CheckCircle className="w-4 h-4 text-emerald-500" />{ALERT_TIMING_SHORT.alert_pass}</li>
               </ul>
               <PlanCardAction
@@ -789,7 +790,7 @@ function PricingSection({ isAuthenticated, tier }: { isAuthenticated: boolean; t
               <p className="text-xs text-muted-foreground mb-6">Alert Pass Pro, 5 companies — <button onClick={goToPricing} className="underline font-semibold">see plans</button></p>
               <ul className="space-y-2.5 text-sm mb-6">
                 <li className="flex items-center gap-2 text-foreground"><CheckCircle className="w-4 h-4 text-slate-600 dark:text-slate-400" />Monitor 5 companies</li>
-                <li className="flex items-center gap-2 text-foreground"><CheckCircle className="w-4 h-4 text-slate-600 dark:text-slate-400" />Email + WhatsApp + SMS</li>
+                <li className="flex items-center gap-2 text-foreground"><CheckCircle className="w-4 h-4 text-slate-600 dark:text-slate-400" />Email + text</li>
                 <li className="flex items-center gap-2 text-foreground"><CheckCircle className="w-4 h-4 text-slate-600 dark:text-slate-400" />90-day history — prove timing for visa records</li>
                 <li className="flex items-center gap-2 text-foreground"><CheckCircle className="w-4 h-4 text-slate-600 dark:text-slate-400" />{ALERT_TIMING_SHORT.pro}</li>
                 <li className="flex items-center gap-2 text-foreground"><CheckCircle className="w-4 h-4 text-slate-600 dark:text-slate-400" />5 CoS document checks/month included</li>
@@ -1524,7 +1525,7 @@ export default function SponsorMonitor() {
                     Alerts will be sent to <span className="font-medium text-foreground">{user?.email || 'your account email'}</span> as a next-morning digest. Verify your email in Account settings to avoid silent failures.
                   </p>
                   <p className="text-xs text-muted-foreground mt-1">
-                    WhatsApp/SMS, timing controls and history are on Starter/Pro. <a href="/pricing" className="underline font-semibold text-primary">Compare plans</a>
+                    Text alerts, timing controls and history are on Starter/Pro. <a href="/pricing" className="underline font-semibold text-primary">Compare plans</a>
                   </p>
                 </CardContent>
               </Card>
@@ -1701,9 +1702,13 @@ function NotificationSettings({ user }: { user: any }) {
             {user?.email && <p className="text-xs text-muted-foreground ml-7">Alerts will be sent to {user.email}</p>}
           </div>
           <div className="border-t border-border/50" />
-          <PhoneVerificationField channel="whatsapp" label="WhatsApp Notifications" icon={MessageSquare} enabled={whatsappEnabled} onToggle={(v) => { setWhatsappEnabled(v); markDirty(); }} phoneNumber={whatsappNumber} onPhoneChange={(v) => { setWhatsappNumber(v); markDirty(); }} verified={prefs?.whatsappVerified ?? false} channelAllowed={isChannelAllowed(user?.subscriptionStatus, "whatsapp")} requiredPlan="Starter" />
-          <div className="border-t border-border/50" />
-          <PhoneVerificationField channel="sms" label="SMS Notifications" icon={Phone} enabled={smsEnabled} onToggle={(v) => { setSmsEnabled(v); markDirty(); }} phoneNumber={smsNumber} onPhoneChange={(v) => { setSmsNumber(v); markDirty(); }} verified={prefs?.smsVerified ?? false} channelAllowed={isChannelAllowed(user?.subscriptionStatus, "sms")} requiredPlan="Pro" />
+          {WHATSAPP_ALERTS_LIVE && (
+            <>
+              <PhoneVerificationField channel="whatsapp" label="WhatsApp Notifications" icon={MessageSquare} enabled={whatsappEnabled} onToggle={(v) => { setWhatsappEnabled(v); markDirty(); }} phoneNumber={whatsappNumber} onPhoneChange={(v) => { setWhatsappNumber(v); markDirty(); }} verified={prefs?.whatsappVerified ?? false} channelAllowed={isChannelAllowed(user?.subscriptionStatus, "whatsapp")} requiredPlan="Starter" />
+              <div className="border-t border-border/50" />
+            </>
+          )}
+          <PhoneVerificationField channel="sms" label="Text (SMS) Notifications" icon={Phone} enabled={smsEnabled} onToggle={(v) => { setSmsEnabled(v); markDirty(); }} phoneNumber={smsNumber} onPhoneChange={(v) => { setSmsNumber(v); markDirty(); }} verified={prefs?.smsVerified ?? false} channelAllowed={isChannelAllowed(user?.subscriptionStatus, "sms")} requiredPlan="Alert Pass" />
           {pushSupported.current && (
             <>
               <div className="border-t border-border/50" />

@@ -11,7 +11,7 @@ export const HOME_FAQ: FaqItem[] = [
   {
     id: "cost",
     q: "What does it cost?",
-    a: "Searching the register is free, and a free weekly Friday summary is available for one employer (it can be up to 7 days behind). Alert Pass is £29.99 a year (or £4.99 a month) for up to 3 employers, with email and WhatsApp alerts the morning after our nightly register check. It auto-renews and you can cancel anytime. Alert Pass Pro is £49.99 a month for up to 5 companies. Details are on the pricing page.",
+    a: "Searching the register is free, and a free weekly Friday summary is available for one employer (it can be up to 7 days behind). Alert Pass is £29.99 a year (or £4.99 a month) for up to 3 employers, with email and text alerts the morning after our nightly register check. It auto-renews and you can cancel anytime. Alert Pass Pro is £49.99 a month for up to 5 companies. Details are on the pricing page.",
   },
   {
     id: "how",

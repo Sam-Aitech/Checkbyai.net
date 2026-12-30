@@ -8,6 +8,7 @@ export {
   TIER_LABELS,
   ALERT_TIMING_COPY,
   ALERT_TIMING_SHORT,
+  WHATSAPP_ALERTS_LIVE,
   resolveTier,
   getTierConfig,
   getWatchLimit,

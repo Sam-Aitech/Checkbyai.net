@@ -25,14 +25,14 @@ interface ProductSeed {
 const products: ProductSeed[] = [
   {
     name: 'Alert Pass (Monthly)',
-    description: 'Up to 3 employers, email and WhatsApp alerts the morning after the nightly register check. Auto-renews monthly.',
+    description: 'Up to 3 employers, email and text alerts the morning after the nightly register check. Auto-renews monthly.',
     priceAmount: 499,
     metadata: { packageType: 'alert_pass_monthly', companies: '3' },
     recurring: { interval: 'month' },
   },
   {
     name: 'Alert Pass (Yearly)',
-    description: 'Up to 3 employers, email and WhatsApp alerts the morning after the nightly register check. Auto-renews yearly.',
+    description: 'Up to 3 employers, email and text alerts the morning after the nightly register check. Auto-renews yearly.',
     priceAmount: 2999,
     metadata: { packageType: 'alert_pass_yearly', companies: '3' },
     recurring: { interval: 'year' },

@@ -247,6 +247,12 @@ export const CHECKS: Record<string, ExistenceCheck[]> = {
   "0036_verification_customer_note": [
     { kind: "column", table: "verification_results", column: "customer_note" },
   ],
+  "0037_paid_alert_claims": [
+    ...["batch_id", "attempts", "claimed_at"].map(column =>
+      ({ kind: "column" as const, table: "notification_log", column })),
+    { kind: "index", name: "uq_notification_log_alert" },
+    { kind: "index", name: "idx_notification_log_batch_id" },
+  ],
 };
 
 export function readJournalEntries(): JournalEntry[] {

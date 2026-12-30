@@ -1,11 +1,11 @@
 import crypto from "node:crypto";
 import { db } from "../db";
-import { eq, and, inArray, sql } from "drizzle-orm";
-import { companyWatches, sponsorChanges, users, notifLog } from "@shared/schema";
+import { notifLog } from "@shared/schema";
 import { logger } from "../utils/logger";
 import { TIER_CONFIGS, type PlanTier } from "@shared/planTiers";
 import { waitForBucket } from "../utils/tokenBucket";
 import { sendResendRequest } from "../utils/emailTransport";
+import { esc } from "../utils/emailTemplates";
 import { jitterDelay, parseRetryAfter } from "../utils/jitterRetry";
 
 // Tiers whose TierConfig marks them as getting the enriched (Company
@@ -37,6 +37,7 @@ export interface UserDigest {
     changeType: string;
     previousValue: string | null;
     newValue: string | null;
+    route?: string | null;
   }>;
 }
 
@@ -56,74 +57,37 @@ export function groupNotificationsByUser(rows: PendingRow[]): Map<string, UserDi
   return map;
 }
 
-export async function fetchPendingNotifications(): Promise<PendingRow[]> {
-  const rows = await db
-    .select({
-      userId: users.id,
-      email: users.email,
-      subscriptionStatus: users.subscriptionStatus,
-      changeId: sponsorChanges.id,
-      organisationName: sponsorChanges.organisationName,
-      changeType: sponsorChanges.changeType,
-      previousValue: sponsorChanges.previousValue,
-      newValue: sponsorChanges.newValue,
-      snapshotDate: sponsorChanges.snapshotDate,
-    })
-    .from(companyWatches)
-    .innerJoin(
-      sponsorChanges,
-      eq(companyWatches.fingerprint, sponsorChanges.fingerprint)
-    )
-    .innerJoin(users, eq(companyWatches.userId, users.id))
-    .leftJoin(
-      notifLog,
-      and(
-        eq(companyWatches.userId, notifLog.userId),
-        eq(sponsorChanges.id, notifLog.changeId),
-        eq(notifLog.success, true)
-      )
-    )
-    .where(
-      and(
-        eq(companyWatches.isActive, true),
-        inArray(users.subscriptionStatus, ENRICHED_DIGEST_STATUSES),
-        eq(sponsorChanges.isTest, false),
-        sql`${notifLog.id} IS NULL`
-      )
-    );
-
-  return rows.map((r) => ({
-    userId: r.userId,
-    email: r.email || "",
-    changeId: r.changeId,
-    organisationName: r.organisationName,
-    changeType: r.changeType,
-    previousValue: r.previousValue,
-    newValue: r.newValue,
-    snapshotDate: r.snapshotDate,
-  }));
-}
-
 export function renderConsolidatedEmail(changes: UserDigest["changes"]): { subject: string; html: string } {
   const subject = `Sponsor Monitor: ${changes.length} update${changes.length !== 1 ? "s" : ""} to your watch list`;
 
   const getStatusBadge = (type: string) => {
     switch (type) {
       case "REMOVED_REVOKED":
-      case "DOWNGRADED":
         return { text: "Licence Revoked", bg: "#dc2626" };
+      case "DOWNGRADED":
+        return { text: "Rating Downgraded", bg: "#dc2626" };
       case "NEW_LICENCE":
-      case "RE_ACTIVATED":
-      case "UPGRADED":
         return { text: "New Licence", bg: "#16a34a" };
+      case "RE_ACTIVATED":
+        return { text: "Back on Register", bg: "#16a34a" };
+      case "UPGRADED":
+        return { text: "Rating Upgraded", bg: "#16a34a" };
       default:
         return { text: "Details Updated", bg: "#4f46e5" };
     }
   };
 
-  const getChangeExplanation = (c: any) => {
+  const getChangeExplanation = (raw: UserDigest["changes"][number]) => {
+    const c = {
+      changeType: raw.changeType,
+      organisationName: esc(raw.organisationName),
+      previousValue: raw.previousValue ? esc(raw.previousValue) : null,
+      newValue: raw.newValue ? esc(raw.newValue) : null,
+    };
     if (c.changeType === "REMOVED_REVOKED") {
-      return `<strong>${c.organisationName}</strong> has been removed from the UK Register of Licensed Sponsors. Visas sponsored under this licence may be compromised.`;
+      // Register entries are per route, so the sponsor can still be listed under another one.
+      const route = raw.route ? ` under the <strong>${esc(raw.route)}</strong> route` : "";
+      return `<strong>${c.organisationName}</strong> is no longer listed on the UK Register of Licensed Sponsors${route}. If you are sponsored by them, check GOV.UK and consider immigration advice.`;
     }
     if (c.changeType === "NEW_LICENCE") {
       return `<strong>${c.organisationName}</strong> was added to the UK Register of Licensed Sponsors under route: <strong>${c.newValue || "N/A"}</strong>.`;
@@ -140,7 +104,7 @@ export function renderConsolidatedEmail(changes: UserDigest["changes"]): { subje
       const explanation = getChangeExplanation(c);
       return `
         <tr style="border-bottom: 1px solid #e0e0e0;">
-          <td style="padding: 12px; font-weight: bold; color: #333; font-size: 14px;">${c.organisationName}</td>
+          <td style="padding: 12px; font-weight: bold; color: #333; font-size: 14px;">${esc(c.organisationName)}</td>
           <td style="padding: 12px;">
             <span style="background-color: ${badge.bg}; color: #ffffff; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; display: inline-block;">
               ${badge.text}
@@ -262,20 +226,4 @@ export async function processConsolidatedNotifications(
   }
 
   return { sentCount, failedCount };
-}
-
-export async function runConsolidatedNotificationJob(): Promise<{ sentCount: number; failedCount: number }> {
-  logger.info("[ConsolidatedNotificationEngine] Starting consolidated notifications run...");
-  const rows = await fetchPendingNotifications();
-  if (rows.length === 0) {
-    logger.info("[ConsolidatedNotificationEngine] Zero pending notifications found.");
-    return { sentCount: 0, failedCount: 0 };
-  }
-  const digests = groupNotificationsByUser(rows);
-  const outcome = await processConsolidatedNotifications(digests);
-  logger.info(
-    { sentCount: outcome.sentCount, failedCount: outcome.failedCount },
-    "[ConsolidatedNotificationEngine] Complete",
-  );
-  return outcome;
 }
