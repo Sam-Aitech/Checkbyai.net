@@ -134,7 +134,6 @@
     "react-is": "^19.3.1",
     "react-resizable-panels": "^4.27.5",
     "recharts": "^3.11.3",
-    "rollup": "^4.70.2",
     "socket.io": "^4.8.4",
     "socket.io-client": "^4.8.4",
     "string-similarity": "^4.0.4",
@@ -177,7 +176,7 @@
     "@typescript-eslint/eslint-plugin": "^8.76.0",
     "@typescript-eslint/parser": "^8.76.0",
     "@vitest/coverage-v8": "^5.1.2",
-    "audit-ci": "^7.1.1",
+    "audit-ci": "^8.1.0",
     "dotenv": "^18.0.10",
     "eslint": "^10.17.0",
     "eslint-plugin-security": "^4.2.1",
@@ -191,6 +190,9 @@
   "overrides": {
     "axios": "^1.21.0",
     "cross-spawn": "^7.1.2",
+    "audit-ci": {
+      "cross-spawn": "^8.0.0"
+    },
     "follow-redirects": ">=1.16.2",
     "uuid": ">=12.0.0",
     "@esbuild-kit/core-utils": {

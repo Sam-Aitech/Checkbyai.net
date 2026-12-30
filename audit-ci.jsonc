@@ -1,6 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/IBM/audit-ci/main/docs/schema.json",
   "high": true,
+  "report-type": "full",
   // Policy: allowlist ONLY holds actively-tracked, time-boxed exceptions.
   // Each entry MUST carry a `review by YYYY-MM-DD` comment; expired entries
   // fail review and must be removed (fix the advisory or drop the package).
