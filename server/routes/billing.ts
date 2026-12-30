@@ -555,6 +555,8 @@ async function fulfillAndNotify(p: FulfillParams): Promise<{ granted: boolean; w
   return { granted: result.granted, watch: result.watch as { created: boolean; reason: string } | undefined };
 }
 
+export const retryPendingPurchaseEmails = () => billingPayments.retryPendingNotifications();
+
 const billingPayments = new BillingPayments({
   stripe, verifyReference: verifyClientReferenceId, grant: applyPackageGrant,
   notify: async (userId, _name, packageType, email, sessionId) => {

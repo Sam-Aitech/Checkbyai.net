@@ -2,7 +2,7 @@ import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 import passport from "passport";
 import session from "express-session";
 import type { Express, RequestHandler } from "express";
-import connectPg from "connect-pg-simple";
+import { getSessionStore } from "./utils/sessionStore";
 import { storage } from "./storage";
 import { db } from "./db";
 import { notificationPreferences } from "@shared/schema";
@@ -42,15 +42,8 @@ if (process.env.NODE_ENV === "production" && !process.env.REPLIT_DOMAINS) {
 }
 
 export function getSession(store?: session.Store) {
-  const sessionTtl = SESSION_TTL_MS; // 1 week
-  const pgStore = connectPg(session);
   // A store can be injected (tests use an in-memory one); production uses Postgres.
-  const sessionStore = store ?? new pgStore({
-    conString: process.env.DATABASE_URL,
-    createTableIfMissing: false,
-    ttl: sessionTtl,
-    tableName: "sessions",
-  });
+  const sessionStore = store ?? getSessionStore();
   const sessionSecret = process.env.SESSION_SECRET;
   if (!sessionSecret) throw new Error('SESSION_SECRET is required');
   // CSRF protection: sameSite: 'lax' cookies are standard and secure for JSON API endpoints without cross-origin write operations.

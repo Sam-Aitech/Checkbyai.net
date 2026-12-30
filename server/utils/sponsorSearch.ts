@@ -78,6 +78,8 @@ export function getIndexData(): SearchIndexEntry[] {
     t:  r.typeRating,
     s:  r.status,
   }));
+  // Fixed order, so unchanged data always serialises to the same bytes (and the same ETag).
+  mapped.sort((a, b) => a.id - b.id);
   indexDataCache = mapped;
   indexDataCacheVersion = indexVersion;
   return mapped;

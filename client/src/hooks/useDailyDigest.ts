@@ -25,7 +25,6 @@ export function useDailyDigest() {
   const query = useQuery<DigestSummary>({
     queryKey: ["/api/daily-digest/current"],
     staleTime: STALE_TIMES.NORMAL,
-    refetchInterval: STALE_TIMES.INFREQUENT,
     refetchOnWindowFocus: true,
   });
 

@@ -22,7 +22,8 @@ import { runSponsorMonitorJob } from "./sponsorMonitorJob";
 import { PAID_ALERT_CRON, runPaidAlerts } from "../services/paidAlerts";
 import { runFreeWatchWeeklySummary } from "../services/freeWatch";
 import { finishJobRun, startJobRun } from "./jobTelemetry";
-import { sweepStalePdfUploads } from "./pdfUploadStore";
+import { HOURLY_MAINTENANCE_CRON, runHourlyMaintenance } from "./hourlyMaintenance";
+import { asJob } from "./queryStats";
 import { logger } from "./logger";
 
 const log = logger.child({ module: "Scheduler" });
@@ -81,7 +82,7 @@ async function runWithTelemetry(
   let result: "success" | "failed" = "success";
   let failureReason: string | null = null;
   try {
-    await fn();
+    await asJob(jobName, fn);
     log.info({ jobName }, `${label} complete.`);
   } catch (err) {
     result = "failed";
@@ -140,7 +141,7 @@ export function startCentralScheduler(): void {
   if (isCutover("SPONSOR_MONITOR")) {
     cron.schedule(JOB_SCHEDULES.SPONSOR_MONITOR, () => {
       log.info("Central scheduler: sponsorMonitorJob firing.");
-      runSponsorMonitorJob("cron").catch((err) =>
+      asJob("sponsorMonitorJob", () => runSponsorMonitorJob("cron")).catch((err) =>
         log.error({ err }, "sponsorMonitorJob outer error."),
       );
     }, opts);
@@ -163,17 +164,9 @@ export function startCentralScheduler(): void {
       .catch((err) => log.error({ err }, "freeWatchWeekly outer error."));
   }, opts);
 
-  // Not a CUTOVER_* job — there's no prior inline cron to migrate away from,
-  // this is new functionality — so it's registered unconditionally. Safety
-  // net for pdf_verify_uploads rows a worker failed to clean up (crash, bug):
-  // deletes anything older than 1 hour, comfortably past the queue's
-  // attempts:3 exponential-backoff retry window.
-  cron.schedule("*/30 * * * *", () => {
-    sweepStalePdfUploads(60 * 60 * 1000)
-      .then((count) => { if (count > 0) log.warn({ count }, "Swept stale pdf_verify_uploads rows."); })
-      .catch((err) => log.error({ err }, "pdfVerifyUploads sweep failed."));
+  cron.schedule(HOURLY_MAINTENANCE_CRON, () => {
+    void runHourlyMaintenance();
   }, opts);
-  log.info("Central scheduler: PDF_VERIFY_UPLOADS_SWEEP registered (*/30 * * * * UTC).");
 
   const active = getCutoverStatusSnapshot().filter((s) => s.cutover).map((s) => s.job);
   if (active.length === 0) {

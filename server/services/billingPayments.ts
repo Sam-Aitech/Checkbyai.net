@@ -269,7 +269,18 @@ export class BillingPayments {
     await this.dispatchNotifications(session.id);
     return { granted, status: "fulfilled", binding, watch };
   }
-  async dispatchNotifications(sessionId: string) {
+  /**
+   * Re-sends confirmations that failed. Runs from the hourly maintenance slot; it was a
+   * 60-second timer, which alone kept the database awake whenever the app was.
+   */
+  async retryPendingNotifications() {
+    await ensurePaymentLedger();
+    const pending = await db.execute(sql`SELECT session_id FROM billing_payments WHERE fulfillment_status='fulfilled'
+      AND notification_status!='sent' ORDER BY purchased_at LIMIT 20`);
+    for (const row of pending.rows) await this.dispatchNotifications(String(row.session_id), false);
+  }
+  /** @param retrySoon Try once more in a few minutes on failure, so a buyer need not wait for the hourly sweep. */
+  async dispatchNotifications(sessionId: string, retrySoon = true) {
     const lock = await db.execute(sql`UPDATE billing_payments SET notification_locked_until=now()+interval '2 minutes'
       WHERE session_id=${sessionId} AND fulfillment_status='fulfilled' AND notification_status!='sent'
       AND (notification_locked_until IS NULL OR notification_locked_until<now()) RETURNING session_id`);
@@ -284,6 +295,12 @@ export class BillingPayments {
       logger.error({ err, sessionId }, "[Billing] Confirmation delivery failed; retained for retry");
     } finally {
       await db.execute(sql`UPDATE billing_payments SET notification_locked_until=NULL WHERE session_id=${sessionId}`);
+    }
+    if (retrySoon && (await getPaymentNoticeState(sessionId))?.notification_status !== "sent") {
+      setTimeout(() => {
+        this.dispatchNotifications(sessionId, false)
+          .catch((err) => logger.error({ err, sessionId }, "[Billing] Confirmation retry failed"));
+      }, 3 * 60_000).unref();
     }
   }
   registerAdminRoutes(app: Express) {
@@ -388,15 +405,6 @@ export class BillingPayments {
       });
       success(res, { webhookConfigured: true });
     }));
-    const timer = setInterval(async () => {
-      try {
-        await ensurePaymentLedger();
-        const pending = await db.execute(sql`SELECT session_id FROM billing_payments WHERE fulfillment_status='fulfilled'
-          AND notification_status!='sent' ORDER BY purchased_at LIMIT 20`);
-        for (const row of pending.rows) await this.dispatchNotifications(String(row.session_id));
-      } catch (err) { logger.error({ err }, "[Billing] Confirmation retry worker failed"); }
-    }, 60_000);
-    timer.unref();
     ensurePaymentLedger().catch(err => logger.error({ err }, "[Billing] Payment ledger initialization failed"));
   }
 }

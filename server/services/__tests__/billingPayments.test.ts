@@ -220,3 +220,42 @@ describe("billing_payments.notification_status", () => {
     expect(params).toEqual(["failed", "cs_live_sample"]);
   });
 });
+
+describe("purchase confirmation retries", () => {
+  it("registering the admin routes starts no polling timer", async () => {
+    vi.useFakeTimers();
+    try {
+      const { processor } = fixture();
+      const noop = vi.fn();
+      processor.registerAdminRoutes({ get: noop, post: noop } as any);
+      await vi.advanceTimersByTimeAsync(0);
+      vi.mocked(db.execute).mockClear();
+      await vi.advanceTimersByTimeAsync(10 * 60_000);
+      expect(db.execute).not.toHaveBeenCalled();
+    } finally { vi.useRealTimers(); }
+  });
+
+  it("the sweep re-sends every unsent confirmation", async () => {
+    const { processor } = fixture();
+    vi.mocked(db.execute).mockResolvedValue({ rows: [{ session_id: "cs_1" }, { session_id: "cs_2" }] } as any);
+    try {
+      await processor.retryPendingNotifications();
+      expect(vi.mocked(processor.dispatchNotifications).mock.calls.map((c) => c[0])).toEqual(["cs_1", "cs_2"]);
+    } finally { vi.mocked(db.execute).mockResolvedValue({ rows: [] } as any); }
+  });
+
+  it("a failed confirmation is retried once a few minutes later", async () => {
+    vi.useFakeTimers();
+    try {
+      const { processor } = fixture();
+      vi.mocked(processor.dispatchNotifications).mockRestore();
+      const notify = vi.fn();
+      (processor as any).dependencies.notify = notify;
+      vi.mocked(db.execute).mockResolvedValue({ rows: [{ session_id: "cs_1", user_id: "buyer", package_type: "pro", notification_status: "failed" }] } as any);
+      await processor.dispatchNotifications("cs_1");
+      expect(notify).toHaveBeenCalledTimes(1);
+      await vi.advanceTimersByTimeAsync(60 * 60_000);
+      expect(notify).toHaveBeenCalledTimes(2);
+    } finally { vi.useRealTimers(); vi.mocked(db.execute).mockResolvedValue({ rows: [] } as any); }
+  });
+});

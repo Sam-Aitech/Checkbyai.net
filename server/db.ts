@@ -3,6 +3,7 @@ import { drizzle } from 'drizzle-orm/neon-serverless';
 import ws from "ws";
 import * as schema from "@shared/schema";
 import { logger } from "./utils/logger";
+import { instrumentPool } from "./utils/queryStats";
 
 neonConfig.webSocketConstructor = ws;
 
@@ -30,5 +31,7 @@ pool.on("error", (err: Error & { code?: string }) => {
     "Unexpected error on an idle database client; the pool will discard the client",
   );
 });
+
+instrumentPool(pool);
 
 export const db = drizzle({ client: pool, schema });

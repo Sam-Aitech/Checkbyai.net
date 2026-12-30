@@ -18,6 +18,7 @@ import { scrapeJobsForCompany, type ScrapedJob } from "./jobScraper";
 import { startJobRun, finishJobRun, type TriggerSource } from "./jobTelemetry";
 import crypto from "crypto";
 import { tryAcquireLock, releaseLock } from "./lockManager";
+import { asJob } from "./queryStats";
 
 let lockHolderId: string | null = null;
 const LOCK_LEASE_MS = 30 * 60 * 1000; // 30 minutes lease duration
@@ -300,7 +301,7 @@ export function startJobAlertScheduler(): void {
     "0 2 * * 1-5",
     async () => {
       log.info("[JobAlertJob] Cron triggered.");
-      await runJobAlertJob().catch((err) =>
+      await asJob("jobAlertJob", runJobAlertJob).catch((err) =>
         log.error({ err }, "[JobAlertJob] Unhandled cron error"),
       );
     },

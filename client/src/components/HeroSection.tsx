@@ -204,7 +204,6 @@ export default function HeroSection() {
   const statsQuery = useQuery<NightlyStats>({
     queryKey: ["/api/sponsors/nightly-stats"],
     staleTime: 60 * 1000,
-    refetchInterval: 3 * 60 * 1000,
     select: (res) => ((res as { data?: NightlyStats })?.data ?? (res as NightlyStats)) as NightlyStats,
   });
 
@@ -217,7 +216,6 @@ export default function HeroSection() {
   const revokedQuery = useQuery<RawRevokedEntry[]>({
     queryKey: ["/api/sponsors/recently-revoked"],
     staleTime: 60 * 1000,
-    refetchInterval: 3 * 60 * 1000,
     select: (res) => {
       const rows = (res as { data?: unknown })?.data ?? res;
       return Array.isArray(rows) ? (rows as RawRevokedEntry[]) : [];

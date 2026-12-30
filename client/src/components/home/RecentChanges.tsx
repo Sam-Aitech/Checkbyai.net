@@ -11,7 +11,6 @@ export default function RecentChanges() {
   const { data, isLoading } = useQuery<RawRevokedEntry[]>({
     queryKey: ["/api/sponsors/recently-revoked"],
     staleTime: 60 * 1000,
-    refetchInterval: 3 * 60 * 1000,
     refetchOnWindowFocus: true,
     select: (res) => {
       const rows = (res as { data?: unknown })?.data ?? res;

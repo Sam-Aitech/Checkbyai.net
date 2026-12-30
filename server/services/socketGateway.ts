@@ -2,9 +2,8 @@ import { Server as HttpServer } from "node:http";
 import { Server as SocketIOServer } from "socket.io";
 import cookie from "cookie";
 import cookieSignature from "cookie-signature";
-import connectPgSimple from "connect-pg-simple";
-import session from "express-session";
 import { storage } from "../storage";
+import { getSessionStore } from "../utils/sessionStore";
 import { logger as rootLogger } from "../utils/logger";
 
 const log = rootLogger.child({ module: "SocketGateway" });
@@ -16,17 +15,9 @@ export function getIO(): SocketIOServer | null {
 }
 
 function getSessionMiddleware() {
-  const sessionTtl = 7 * 24 * 60 * 60 * 1000;
-  const PgStore = connectPgSimple(session);
-  const sessionStore = new PgStore({
-    conString: process.env.DATABASE_URL,
-    createTableIfMissing: false,
-    ttl: sessionTtl,
-    tableName: "sessions",
-  });
   const sessionSecret = process.env.SESSION_SECRET;
   if (!sessionSecret) throw new Error("SESSION_SECRET is required for Socket.IO");
-  return { store: sessionStore, secret: sessionSecret };
+  return { store: getSessionStore(), secret: sessionSecret };
 }
 
 export function initSocketGateway(httpServer: HttpServer): SocketIOServer {

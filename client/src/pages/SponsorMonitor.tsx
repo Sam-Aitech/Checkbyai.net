@@ -657,7 +657,6 @@ function SocialProof() {
   const { data: changesData } = useQuery<{ changes: SponsorChange[]; totalCount: number }>({
     queryKey: ["/api/sponsor-changes"],
     staleTime: STALE_TIMES.INFREQUENT,
-    refetchInterval: STALE_TIMES.INFREQUENT,
     refetchOnWindowFocus: true,
   });
 

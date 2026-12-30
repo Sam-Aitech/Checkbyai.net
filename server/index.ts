@@ -15,6 +15,7 @@ import { pool } from "./db";
 import { logger } from "./utils/logger";
 import { getOwnerEmails } from "./middleware/effectiveRole";
 import { getTrustProxyHops } from "./utils/trustProxy";
+import { trackRequestQueries } from "./utils/queryStats";
 import { errorHandler } from "./lib/errorHandler";
 import { assertOutboundConfig } from "./security/outboundPolicy";
 import { createWwwRedirect } from "./middleware/wwwRedirect";
@@ -274,6 +275,9 @@ app.use((req, _res, next) => {
   req.body ??= {};
   next();
 });
+
+// After the body parsers, before sessions and routes: labels database queries by route.
+app.use(trackRequestQueries);
 
 app.use((req, res, next) => {
   const start = Date.now();

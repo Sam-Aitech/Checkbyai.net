@@ -61,7 +61,6 @@ export default function RegisterPulse() {
   const stats = useQuery<NightlyStats>({
     queryKey: ["/api/sponsors/nightly-stats"],
     staleTime: 60 * 1000,
-    refetchInterval: 3 * 60 * 1000,
     refetchOnWindowFocus: true,
     select: (res) => unwrap<NightlyStats>(res),
   });

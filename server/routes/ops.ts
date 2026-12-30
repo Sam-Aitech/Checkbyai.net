@@ -19,6 +19,7 @@ import { seedEnrichmentQueue, runEnrichmentBatch } from "../utils/enrichmentWork
 import { processQueuedEngineEvents } from "../services/notificationEngine";
 import { runPaidAlerts } from "../services/paidAlerts";
 import { logger } from "../utils/logger";
+import { asJob } from "../utils/queryStats";
 import { computeParityReport, getLatestProductionBaseline, runShadowSnapshot } from "../utils/shadowMode";
 import { getCutoverStatusSnapshot } from "../utils/scheduler";
 import { getAllJobHealthSnapshots } from "../utils/jobTelemetry";
@@ -874,7 +875,7 @@ export function registerOpsRoutes(app: Express): void {
     }
 
     log.info({ date: today }, "[CronPing] External cron ping accepted — triggering sponsor monitor job.");
-    runSponsorMonitorJob("cron", true).catch((err) => {
+    asJob("sponsorMonitorJob", () => runSponsorMonitorJob("cron", true)).catch((err) => {
       log.error({ err }, "[CronPing] Sponsor monitor job failed.");
     });
 
@@ -936,8 +937,16 @@ export function registerOpsRoutes(app: Express): void {
 
     const today = new Date().toISOString().split("T")[0];
 
+    let databaseOk = true;
+    const orEmpty = async <T>(query: () => PromiseLike<T[]>): Promise<T[]> => {
+      try { return await query(); } catch (err) {
+        databaseOk = false;
+        log.error({ err }, "[CronPingHealth] Database check failed.");
+        return [];
+      }
+    };
     const [cronRuns, todayRun] = await Promise.all([
-      db
+      orEmpty(() => db
         .select({
           runDate: monitorJobRuns.runDate,
           status: monitorJobRuns.status,
@@ -951,9 +960,8 @@ export function registerOpsRoutes(app: Express): void {
         .from(monitorJobRuns)
         .where(eq(monitorJobRuns.source, "cron"))
         .orderBy(desc(monitorJobRuns.startedAt))
-        .limit(10)
-        .catch(() => []),
-      db
+        .limit(10)),
+      orEmpty(() => db
         .select({
           runDate: monitorJobRuns.runDate,
           status: monitorJobRuns.status,
@@ -964,8 +972,7 @@ export function registerOpsRoutes(app: Express): void {
         })
         .from(monitorJobRuns)
         .where(eq(monitorJobRuns.runDate, today))
-        .limit(1)
-        .catch(() => []),
+        .limit(1)),
     ]);
 
     const cronUrl = process.env.CRON_URL ?? "";
@@ -974,7 +981,8 @@ export function registerOpsRoutes(app: Express): void {
       cronUrlHostname = new URL(cronUrl).hostname;
     } catch {}
 
-    return res.json({
+    return res.status(databaseOk ? 200 : 503).json({
+      database: databaseOk ? "ok" : "error",
       cronConfigured: true,
       cronUrlSet: cronUrl.length > 0,
       cronUrlHostname: cronUrlHostname || null,

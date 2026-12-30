@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import type { Express, Response } from "express";
 import { db } from "../db";
 import { sql, eq, inArray, desc, and } from "drizzle-orm";
@@ -5,7 +6,7 @@ import { sponsorCanonical, sponsorChanges, sponsorEnrichment, dailyDigest, monit
 import { isUsableEnrichmentStatus } from "@shared/enrichmentStatus";
 import { cacheGet, cacheSet } from "../utils/redisClient";
 import { getAppUrl } from "../utils/appUrl";
-import { ensureIndexReady, getIndexData, getIndexVersion, type SearchIndexEntry } from "../utils/sponsorSearch";
+import { ensureIndexReady, getIndexData, getIndexVersion } from "../utils/sponsorSearch";
 import { success } from "../lib/response";
 import { asyncHandler } from "../lib/errorHandler";
 import { ApiError } from "../lib/apiError";
@@ -47,7 +48,7 @@ function waitForDrain(res: Response): Promise<void> {
 // data is ~10MB; without this, every Redis *hit* still paid a full
 // JSON.stringify via success()/res.json on the event loop. Keyed by index
 // version — a rebuild bumps the version and replaces the memo.
-let serializedSearchIndex: { version: number; body: string } | null = null;
+let serializedSearchIndex: { version: number; body: string; etag: string } | null = null;
 
 export function registerSponsorPageRoutes(app: Express): void {
 
@@ -189,43 +190,25 @@ export function registerSponsorPageRoutes(app: Express): void {
 
   // ── Client-side instant search index ────────────────────────────────────
   // Returns a compact JSON array used by the browser for zero-latency search.
-  // Backed by the same in-memory Fuse.js dataset — no extra DB query when warm.
+  // Built from the in-memory search index, so there is no DB query when warm.
   // The gzip compression middleware (level 6) reduces ~10MB → ~1.5MB in transit.
-  // Cached 12hr in Redis + HTTP (CDN-friendly). Invalidated on nightly index rebuild.
   app.get("/api/sponsors/search-index.json", asyncHandler(async (req: any, res) => {
+    await ensureIndexReady();
     const version = getIndexVersion();
-    const etag = `"search-v${version}"`;
+    if (serializedSearchIndex?.version !== version) {
+      const body = JSON.stringify({ success: true, data: getIndexData() });
+      // Hash of the content, not the version: versions restart from 1 with every process, so a
+      // version-based ETag answered 304 to browsers holding an older register.
+      const etag = `"search-${crypto.createHash("sha256").update(body).digest("base64url").slice(0, 22)}"`;
+      serializedSearchIndex = { version, body, etag };
+    }
+    const { body, etag } = serializedSearchIndex;
 
-    // ETag equals the index version, so a rebuild always busts the cache.
-    // Early 304 BEFORE any serialization: previously repeat visitors still
-    // paid JSON.stringify(~10MB) on the event loop even when the client
-    // already had the bytes (express only evaluates freshness inside res.send,
-    // after the body is built).
+    // Before res.send, so a repeat visitor costs no 10MB freshness check.
     if (req.headers["if-none-match"] === etag) {
       res.status(304).end();
       return;
     }
-
-    // Warm memo: serve the exact bytes of the last serialization.
-    if (serializedSearchIndex?.version === version) {
-      res.set("Content-Type", "application/json; charset=utf-8");
-      res.set("Cache-Control", "public, max-age=300");
-      res.set("ETag", etag);
-      res.send(serializedSearchIndex.body);
-      return;
-    }
-
-    const cacheKey = `sponsors:search-index-json:v${version}`;
-    let data = await cacheGet<SearchIndexEntry[]>(cacheKey);
-    if (!data) {
-      await ensureIndexReady();
-      data = getIndexData();
-      await cacheSet(cacheKey, data, 300);
-    }
-
-    const body = JSON.stringify({ success: true, data });
-    serializedSearchIndex = { version, body };
-
     res.set("Content-Type", "application/json; charset=utf-8");
     res.set("Cache-Control", "public, max-age=300");
     res.set("ETag", etag);

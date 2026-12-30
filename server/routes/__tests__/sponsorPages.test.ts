@@ -46,6 +46,36 @@ vi.mock("../../utils/sponsorSearch", () => ({
   getIndexVersion: vi.fn(() => 1),
 }));
 
+describe("GET /api/sponsors/search-index.json", () => {
+  const entry = (id: number, n: string) => ({ id, n, c: null, r: null, t: null, s: "ACTIVE" });
+
+  /** A fresh module is a restarted server: its index version starts again from 1. */
+  async function restartedServer(data: unknown[]) {
+    vi.resetModules();
+    const search = await import("../../utils/sponsorSearch");
+    vi.mocked(search.getIndexData).mockReturnValue(data as any);
+    const { registerSponsorPageRoutes: register } = await import("../sponsorPages");
+    const server = express();
+    register(server);
+    return server;
+  }
+
+  it("keeps the same ETag across a restart when the data is the same", async () => {
+    const etag = (await request(await restartedServer([entry(1, "Acme")])).get("/api/sponsors/search-index.json")).headers.etag;
+    const again = await request(await restartedServer([entry(1, "Acme")]))
+      .get("/api/sponsors/search-index.json").set("If-None-Match", etag);
+    expect(again.status).toBe(304);
+  });
+
+  it("never answers 304 for changed data, even though the version number repeats", async () => {
+    const etag = (await request(await restartedServer([entry(1, "Acme")])).get("/api/sponsors/search-index.json")).headers.etag;
+    const changed = await request(await restartedServer([entry(1, "Acme"), entry(2, "Beta")]))
+      .get("/api/sponsors/search-index.json").set("If-None-Match", etag);
+    expect(changed.status).toBe(200);
+    expect(changed.body.data).toHaveLength(2);
+  });
+});
+
 describe("sponsorPages routes", () => {
   let app: express.Express;
 

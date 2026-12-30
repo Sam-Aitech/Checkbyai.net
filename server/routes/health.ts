@@ -1,5 +1,5 @@
 import type { Express } from "express";
-import { isJobRunning, getLastRunInfo } from "../utils/sponsorMonitorJob";
+import { getLastRunInfo } from "../utils/sponsorMonitorJob";
 import { getJobHealthSnapshot } from "../utils/jobTelemetry";
 import { countMissedExpectedPublishDays } from "../utils/ukBankHolidays";
 import { success } from "../lib/response";
@@ -13,10 +13,13 @@ const CRITICAL_JOBS = [
   "notificationDrain",
 ] as const;
 
+// Uptime monitors call these every few minutes, so they never touch the database: a query here
+// would stop it from ever sleeping. They describe this instance only. The database is checked
+// by the authenticated GET /api/ops/cron-ping/health.
 export function registerHealthRoutes(app: Express): void {
   app.get('/api/health', asyncHandler(async (req, res) => {
     const lastRun = getLastRunInfo();
-    const jobRunning = await isJobRunning();
+    const jobRunning = getJobHealthSnapshot("sponsorMonitorJob").running;
 
     const jobs = Object.fromEntries(
       CRITICAL_JOBS.map((name) => [name, getJobHealthSnapshot(name)]),
@@ -41,7 +44,7 @@ export function registerHealthRoutes(app: Express): void {
 
   app.get('/api/health/sponsor-monitor', asyncHandler(async (req, res) => {
     const lastRun = getLastRunInfo();
-    const jobRunning = await isJobRunning();
+    const jobRunning = getJobHealthSnapshot("sponsorMonitorJob").running;
 
     let hoursAgo: number | null = null;
     let status: "ok" | "stale" | "running" | "unknown" = "unknown";
