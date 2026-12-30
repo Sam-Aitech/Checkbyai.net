@@ -131,6 +131,7 @@ We will not take legal action against researchers who:
 
 - CI runs `npm run audit:all` as a required step of the `verify` job, before tests and build. It checks npm packages with `audit-ci`, and every Python package in `uv.lock` against GitHub's advisory database.
 - The gate fails on **high** and **critical** vulnerabilities in either. It also fails when an audit cannot run, and says so instead of reporting a vulnerability.
+- The gate only knows advisories already in those databases, which can lag a fix by weeks. Review Dependabot security notes as well; a green audit does not replace them.
 - The Python audit has no allowlist. A high advisory without a fix needs an override, a replacement package, or a reviewed change to the gate.
 - Low/moderate findings are visible in audit output but do not fail the workflow.
 - No allowlist entries are active. `GHSA-mrhx-c7xc-m3w5` (zod before 4.6.6) was resolved on 2026-12-13 by removing Firecrawl, the only dependency that pulled in a vulnerable zod 3 copy. No zod override remains.

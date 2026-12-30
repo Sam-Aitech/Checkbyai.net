@@ -6,9 +6,11 @@ import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { classifyNpmAudit, describeAdvisory, findPythonAdvisories, lockedPythonPackages } from "./lib/dependencyAudit";
 
-// Known to have high advisories (fixed in 2.8.1). If the database stops reporting it, a clean
-// result would mean nothing, so the audit counts as broken.
-const KNOWN_VULNERABLE = "urllib3@2.8.0";
+// Has long-published advisories (such as GHSA-gm62-xv2j-4w53). If the database stops reporting it,
+// a clean result would mean nothing, so the audit counts as broken. Do not use a recent release
+// here: new advisories can take weeks to reach the database (urllib3 2.8.0 was still missing 15 days
+// after its fix).
+const KNOWN_VULNERABLE = "urllib3@2.0.6";
 const BLOCKING = new Set(["high", "critical"]);
 
 interface Section {

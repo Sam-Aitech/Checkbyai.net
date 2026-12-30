@@ -26,7 +26,7 @@ const advisory = (id: string, severity: string, name = "urllib3") => ({
   html_url: `https://github.com/advisories/${id}`,
   vulnerabilities: [{ package: { ecosystem: "pip", name }, first_patched_version: "2.8.1" }],
 });
-const CANARY = advisory("GHSA-rhw4-jf8v-p749", "high");
+const CANARY = advisory("GHSA-gm62-xv2j-4w53", "high");
 
 describe("classifyNpmAudit", () => {
   it("passes when audit-ci exits 0", () => {
@@ -107,7 +107,7 @@ describe("audit:all command", () => {
   }
 
   const ok = { code: 0, output: "Passed npm security audit." };
-  const isCanary = (affects: string) => affects === "urllib3@2.8.0";
+  const isCanary = (affects: string) => affects === "urllib3@2.0.6";
   const clean = (affects: string) => ({ body: isCanary(affects) ? [CANARY] : [] });
 
   it("exits 0 when both audits are clean", async () => {
@@ -140,7 +140,7 @@ describe("audit:all command", () => {
   it("exits 2 when the database no longer finds a known vulnerable package", async () => {
     const { code, report } = await run(ok, () => ({ body: [] }));
     expect(code).toBe(2);
-    expect(report).toContain("urllib3@2.8.0");
+    expect(report).toContain("urllib3@2.0.6");
   });
 });
 
