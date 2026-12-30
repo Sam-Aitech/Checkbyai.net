@@ -21,7 +21,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # Weekly and on demand only. PR and push audits are enforced by audit-ci in ci.yml.
+  # Weekly and on demand only. PR and push audits are enforced by the same audit in ci.yml.
   # The weekly run still catches advisories published against an unchanged lockfile.
   dependency-audit:
     name: Dependency Audit
@@ -40,9 +40,11 @@ jobs:
       - name: Install dependencies
         run: npm ci --prefer-offline
 
-      # Same policy and allowlist as CI (audit-ci.jsonc), so the two gates cannot disagree.
-      - name: Run audit-ci (fail on high/critical, honours allowlist)
-        run: npm run audit
+      # Same command as CI, so the two gates cannot disagree.
+      - name: Audit npm and Python dependencies (fail on high/critical)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: npm run audit:all
 
   # Rule-based scanners (replace CodeQL, which needs paid GitHub Code Security on
   # private repos). Findings fail the job; nothing is uploaded to the Security tab.
